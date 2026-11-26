@@ -7,8 +7,9 @@ export const QUALITIES = ['Normal', 'Superior', 'Flawless', 'Epic', 'Legendary']
 export const FULL = 31; // les 5 qualités léguées
 // Effort relatif de chaque qualité (≈ nombre de fabrications pour l'obtenir) : la Légendaire est de loin la plus longue.
 const Q_EFFORT = [1, 2, 4, 10, 30];
-// Origine : plan de base (atelier), coffre (clés), antiquités (jetons) ; les objets de packs payants restent à part.
-const ORIGIN_EFFORT = { base: 1, chest: 2.5, antique: 3, paid: 6 };
+// Origine : une fois le plan débloqué, un objet d'événement, de pack ou d'antiquités se fabrique comme un autre ;
+// seuls les objets de coffre gardent un surcoût (composants rares).
+const ORIGIN_EFFORT = { base: 1, chest: 1.5, antique: 1, paid: 1 };
 
 /** Les mêmes grandes familles que le livre de collection du jeu. */
 export const CATEGORIES = [
@@ -37,9 +38,10 @@ export function effortOf(item, m) {
   return miss * (1 + item.tier) * (ORIGIN_EFFORT[item.origin || 'base'] || 2);
 }
 
-/** Objets à suivre (les packs payants seulement si demandé). */
+/** Objets à suivre : hors packs/événements, sauf si demandé ou déjà présents dans votre collection. */
 export function trackedItems(withPaid = false) {
-  return D.items.filter((it) => withPaid || (it.origin || 'base') !== 'paid');
+  const col = getCollection();
+  return D.items.filter((it) => withPaid || (it.origin || 'base') !== 'paid' || col[it.name]);
 }
 
 /** Ordre conseillé : objets débloqués non complets, du plus rapide au plus long à compléter. */
