@@ -3,8 +3,8 @@
  "authors": "Nerilea, Reiga & Yuki — STC Hub",
  "license": "CC BY-NC-ND 4.0",
  "licenseUrl": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
- "pageUpdated": "August 19, 2026 01:46 UTC",
- "fetchedAt": "2026-11-06T10:21:47+00:00",
+ "pageUpdated": "November 27, 2026 15:18 UTC",
+ "fetchedAt": "2026-11-30T18:32:29+00:00",
  "heroes": [
   {
    "id": "soldier",
@@ -96,8 +96,7 @@
      ],
      "slots": [
       {
-       "tier": 15,
-       "name": "Titan Admiral Arms",
+       "name": "Normal Tier 15 Titan Admiral Arms",
        "affinity": [
         "Light",
         "Water",
@@ -108,26 +107,24 @@
        ]
       },
       {
-       "tier": 15,
-       "name": "Teddy Bear Head",
+       "name": "Normal Tier 16 Fairlyn's Soulsight",
        "affinity": [
-        "Bear Spirit"
+        "Dark",
+        "Spirit Spirit"
        ],
        "enchants": [
         "Blistering Element"
        ]
       },
       {
-       "tier": 15,
-       "name": "Xenotype Forelimbs",
+       "name": "Normal Tier 15 Xenotype Forelimbs",
        "affinity": [],
        "enchants": [
         "Blistering Element"
        ]
       },
       {
-       "tier": 14,
-       "name": "Rock Stompers",
+       "name": "Normal Tier 14 Rock Stompers",
        "affinity": [
         "Earth"
        ],
@@ -136,8 +133,7 @@
        ]
       },
       {
-       "tier": 15,
-       "name": "Avatar of Magic",
+       "name": "Normal Tier 15 Avatar of Magic",
        "affinity": [
         "All"
        ],
@@ -146,8 +142,7 @@
        ]
       },
       {
-       "tier": 15,
-       "name": "Sia's Royal Mantle",
+       "name": "Normal Tier 15 Sia's Royal Mantle",
        "affinity": [
         "Air",
         "Fire"
@@ -307,6 +302,7 @@
     {
      "notes": [
       "T16 Cloak Mantle of Splendor can be better if you have evasion skills",
+      "T16 Gun Solaryn Trifuser can be better too if you need the evasion",
       "Enchant with Ouroboros or Griffin",
       "Griffin is ideal when paired with evasion skills/champion"
      ],
@@ -348,10 +344,10 @@
        ]
       },
       {
-       "tier": 14,
-       "name": "Divine Contained",
+       "tier": 16,
+       "name": "Kappa Cup",
        "affinity": [
-        "Light"
+        "Water"
        ],
        "enchants": [
         "Tornado Element"
@@ -373,6 +369,7 @@
     {
      "notes": [
       "T16 Cloak Mantle of Splendor can be better if you have evasion skills",
+      "T16 Gun Solaryn Trifuser can be better too if you need the evasion",
       "Enchant the gauntlet with Titan",
       "Enchant remaining items with Ouroboros",
       "Griffin is ideal when paired with evasion skills/champion"
@@ -419,10 +416,10 @@
        ]
       },
       {
-       "tier": 14,
-       "name": "Divine Contained",
+       "tier": 16,
+       "name": "Kappa Cup",
        "affinity": [
-        "Light"
+        "Water"
        ],
        "enchants": [
         "Tornado Element"
@@ -507,11 +504,10 @@
        ]
       },
       {
-       "tier": 15,
-       "name": "Bubbling Cauldron",
+       "tier": 16,
+       "name": "Kappa Cup",
        "affinity": [
-        "Dark",
-        "Earth"
+        "Water"
        ],
        "enchants": [
         "Maelstrom Element"
@@ -575,11 +571,10 @@
        ]
       },
       {
-       "tier": 15,
-       "name": "Bubbling Cauldron",
+       "tier": 16,
+       "name": "Kappa Cup",
        "affinity": [
-        "Dark",
-        "Earth"
+        "Water"
        ],
        "enchants": [
         "Maelstrom Element"
@@ -672,34 +667,30 @@
      ],
      "slots": [
       {
-       "tier": 15,
-       "name": "Crushtacean Pincers",
+       "name": "Normal Tier 16 Stallion Scythe",
        "affinity": [
-        "Fire"
+        "Horse Spirit"
        ],
        "enchants": [
         "Blistering Element"
        ]
       },
       {
-       "tier": 15,
-       "name": "BIT.Runner Armor",
+       "name": "Normal Tier 15 BIT.Runner Armor",
        "affinity": [],
        "enchants": [
         "Blistering Element"
        ]
       },
       {
-       "tier": 15,
-       "name": "Xenotype Forelimbs",
+       "name": "Normal Tier 15 Xenotype Forelimbs",
        "affinity": [],
        "enchants": [
         "Blistering Element"
        ]
       },
       {
-       "tier": 15,
-       "name": "Teddy Bear Feet",
+       "name": "Normal Tier 15 Teddy Bear Feet",
        "affinity": [
         "Bear Spirit"
        ],
@@ -708,8 +699,7 @@
        ]
       },
       {
-       "tier": 15,
-       "name": "Avatar of Magic",
+       "name": "Normal Tier 15 Avatar of Magic",
        "affinity": [
         "All"
        ],
@@ -718,10 +708,9 @@
        ]
       },
       {
-       "tier": 14,
-       "name": "Divine Contained",
+       "name": "Normal Tier 16 Kappa Cup",
        "affinity": [
-        "Light"
+        "Water"
        ],
        "enchants": [
         "Blistering Element"
@@ -738,26 +727,23 @@
      ],
      "slots": [
       {
-       "tier": 15,
-       "name": "Crushtacean Pincers",
+       "name": "Normal Tier 16 Stallion Scythe",
        "affinity": [
-        "Fire"
+        "Horse Spirit"
        ],
        "enchants": [
         "Blistering Element"
        ]
       },
       {
-       "tier": 15,
-       "name": "BIT.Runner Armor",
+       "name": "Normal Tier 15 BIT.Runner Armor",
        "affinity": [],
        "enchants": [
         "Blistering Element"
        ]
       },
       {
-       "tier": 15,
-       "name": "Teddy Bear Head",
+       "name": "Normal Tier 15 Teddy Bear Head",
        "affinity": [
         "Bear Spirit"
        ],
@@ -766,8 +752,7 @@
        ]
       },
       {
-       "tier": 15,
-       "name": "Teddy Bear Feet",
+       "name": "Normal Tier 15 Teddy Bear Feet",
        "affinity": [
         "Bear Spirit"
        ],
@@ -776,8 +761,7 @@
        ]
       },
       {
-       "tier": 15,
-       "name": "Avatar of Magic",
+       "name": "Normal Tier 15 Avatar of Magic",
        "affinity": [
         "All"
        ],
@@ -786,10 +770,9 @@
        ]
       },
       {
-       "tier": 14,
-       "name": "Divine Contained",
+       "name": "Normal Tier 16 Kappa Cup",
        "affinity": [
-        "Light"
+        "Water"
        ],
        "enchants": [
         "Blistering Element"
@@ -813,38 +796,33 @@
      ],
      "slots": [
       {
-       "tier": 15,
-       "name": "Titan Admiral Arms",
+       "name": "Normal Tier 16 Stallion Scythe",
        "affinity": [
-        "Light",
-        "Water",
-        "Titan Spirit"
+        "Horse Spirit"
        ],
        "enchants": [
         "Oblivion Element"
        ]
       },
       {
-       "tier": 15,
-       "name": "BIT.Runner Armor",
+       "name": "Normal Tier 15 BIT.Runner Armor",
        "affinity": [],
        "enchants": [
         "Oblivion Element"
        ]
       },
       {
-       "tier": 15,
-       "name": "Teddy Bear Head",
+       "name": "Normal Tier 16 Fairlyn's Soulsight",
        "affinity": [
-        "Bear Spirit"
+        "Dark",
+        "Spirit Spirit"
        ],
        "enchants": [
         "Oblivion Element"
        ]
       },
       {
-       "tier": 14,
-       "name": "Rock Stompers",
+       "name": "Normal Tier 14 Rock Stompers",
        "affinity": [
         "Earth"
        ],
@@ -853,8 +831,7 @@
        ]
       },
       {
-       "tier": 15,
-       "name": "Avatar of Magic",
+       "name": "Normal Tier 15 Avatar of Magic",
        "affinity": [
         "All"
        ],
@@ -864,8 +841,7 @@
        ]
       },
       {
-       "tier": 15,
-       "name": "Avatar of Magic",
+       "name": "Normal Tier 15 Avatar of Magic",
        "affinity": [
         "All"
        ],
@@ -893,8 +869,7 @@
      ],
      "slots": [
       {
-       "tier": 15,
-       "name": "Equine Liuqin",
+       "name": "Normal Tier 15 Equine Liuqin",
        "affinity": [
         "Kirin Spirit"
        ],
@@ -903,8 +878,7 @@
        ]
       },
       {
-       "tier": 16,
-       "name": "Clovered Gambeson",
+       "name": "Normal Tier 16 Clovered Gambeson",
        "affinity": [
         "Light",
         "Titan Spirit"
@@ -914,18 +888,17 @@
        ]
       },
       {
-       "tier": 15,
-       "name": "Facechanger",
+       "name": "Normal Tier 16 Fairlyn's Soulsight",
        "affinity": [
-        "Kirin Spirit"
+        "Dark",
+        "Spirit Spirit"
        ],
        "enchants": [
         "Tornado Element"
        ]
       },
       {
-       "tier": 16,
-       "name": "Gemmed Footpaws",
+       "name": "Normal Tier 16 Gemmed Footpaws",
        "affinity": [
         "Light",
         "Bunny Spirit"
@@ -935,8 +908,7 @@
        ]
       },
       {
-       "tier": 16,
-       "name": "Mantle of Splendor",
+       "name": "Normal Tier 16 Mantle of Splendor",
        "affinity": [
         "Light",
         "Titan Spirit"
@@ -946,8 +918,7 @@
        ]
       },
       {
-       "tier": 15,
-       "name": "Ring of Midas",
+       "name": "Normal Tier 15 Ring of Midas",
        "affinity": [
         "Gold",
         "Ancestor Spirit"
@@ -967,8 +938,7 @@
      ],
      "slots": [
       {
-       "tier": 15,
-       "name": "Titan Admiral Arms",
+       "name": "Normal Tier 15 Titan Admiral Arms",
        "affinity": [
         "Light",
         "Water",
@@ -979,8 +949,7 @@
        ]
       },
       {
-       "tier": 16,
-       "name": "Clovered Gambeson",
+       "name": "Normal Tier 16 Clovered Gambeson",
        "affinity": [
         "Light",
         "Titan Spirit"
@@ -990,18 +959,17 @@
        ]
       },
       {
-       "tier": 16,
-       "name": "Hermes' Hat",
+       "name": "Normal Tier 16 Fairlyn's Soulsight",
        "affinity": [
-        "Air"
+        "Dark",
+        "Spirit Spirit"
        ],
        "enchants": [
         "Tornado Element"
        ]
       },
       {
-       "tier": 16,
-       "name": "Gemmed Footpaws",
+       "name": "Normal Tier 16 Gemmed Footpaws",
        "affinity": [
         "Light",
         "Bunny Spirit"
@@ -1011,8 +979,7 @@
        ]
       },
       {
-       "tier": 16,
-       "name": "Mantle of Splendor",
+       "name": "Normal Tier 16 Mantle of Splendor",
        "affinity": [
         "Light",
         "Titan Spirit"
@@ -1022,8 +989,7 @@
        ]
       },
       {
-       "tier": 15,
-       "name": "Ring of Midas",
+       "name": "Normal Tier 15 Ring of Midas",
        "affinity": [
         "Gold",
         "Ancestor Spirit"
@@ -1124,12 +1090,11 @@
       "If your musketeer has crossbow master, replace the weapon for a crossbow instead",
       "Use T16 Gemmed Footpaws instead of Teddy Bear Feet if you have a Conquistador with evasion skills",
       "Enchant with:",
-      "Griffin to 95% EVA for extreme quests or Ouroboros"
+      "Titan on light armor if promoted, then griffin to 95% EVA for extreme quests or Ouroboros"
      ],
      "slots": [
       {
-       "tier": 16,
-       "name": "Water Gun",
+       "name": "Normal Tier 16 Water Gun",
        "affinity": [
         "All"
        ],
@@ -1138,8 +1103,7 @@
        ]
       },
       {
-       "tier": 16,
-       "name": "Clovered Gambeson",
+       "name": "Normal Tier 16 Clovered Gambeson",
        "affinity": [
         "Light",
         "Titan Spirit"
@@ -1149,8 +1113,7 @@
        ]
       },
       {
-       "tier": 15,
-       "name": "Titan Admiral Gloves",
+       "name": "Normal Tier 15 Titan Admiral Gloves",
        "affinity": [
         "Light",
         "Water",
@@ -1161,8 +1124,7 @@
        ]
       },
       {
-       "tier": 15,
-       "name": "Teddy Bear Feet",
+       "name": "Normal Tier 15 Teddy Bear Feet",
        "affinity": [
         "Bear Spirit"
        ],
@@ -1171,19 +1133,16 @@
        ]
       },
       {
-       "tier": 15,
-       "name": "Bubbling Cauldron",
+       "name": "Normal Tier 16 Kappa Cup",
        "affinity": [
-        "Dark",
-        "Earth"
+        "Water"
        ],
        "enchants": [
         "Blistering Element"
        ]
       },
       {
-       "tier": 16,
-       "name": "Zeus' Thunderbolts",
+       "name": "Normal Tier 16 Zeus' Thunderbolts",
        "affinity": [
         "Air"
        ],
@@ -1198,12 +1157,11 @@
       "Use this setup if your musketeer/conquistador has sword master/warlord",
       "Use T16 Gemmed Footpaw instead of Teddy Bear Feet if you have a Conquistador with evasion skills",
       "Enchant with:",
-      "Griffin to 95% EVA for extreme quests or Ouroboros"
+      "Titan on weapon if promoted, then griffin to 95% EVA for extreme quests or Ouroboros"
      ],
      "slots": [
       {
-       "tier": 15,
-       "name": "Titan Admiral Arms",
+       "name": "Normal Tier 15 Titan Admiral Arms",
        "affinity": [
         "Light",
         "Water",
@@ -1214,8 +1172,7 @@
        ]
       },
       {
-       "tier": 16,
-       "name": "Clovered Gambeson",
+       "name": "Normal Tier 16 Clovered Gambeson",
        "affinity": [
         "Light",
         "Titan Spirit"
@@ -1225,8 +1182,7 @@
        ]
       },
       {
-       "tier": 15,
-       "name": "Titan Admiral Gloves",
+       "name": "Normal Tier 15 Titan Admiral Gloves",
        "affinity": [
         "Light",
         "Water",
@@ -1237,8 +1193,7 @@
        ]
       },
       {
-       "tier": 15,
-       "name": "Teddy Bear Feet",
+       "name": "Normal Tier 15 Teddy Bear Feet",
        "affinity": [
         "Bear Spirit"
        ],
@@ -1247,19 +1202,16 @@
        ]
       },
       {
-       "tier": 15,
-       "name": "Bubbling Cauldron",
+       "name": "Normal Tier 16 Kappa Cup",
        "affinity": [
-        "Dark",
-        "Earth"
+        "Water"
        ],
        "enchants": [
         "Blistering Element"
        ]
       },
       {
-       "tier": 16,
-       "name": "Fell Spectator",
+       "name": "Normal Tier 16 Fell Spectator",
        "affinity": [
         "Dark",
         "Fire"
@@ -1282,14 +1234,13 @@
     {
      "notes": [
       "Use this setup if your wanderer/pathfinder has gun master/marksman",
-      "Enchant the cloak with Titan if promoted",
+      "Enchant the light armor with Titan if promoted",
       "Enchant with griffin to 95% EVA (98% EVA if it’s a pathfinder because of their innate) for extreme quests or Ouroboros",
       "Extreme quests have a -20% penalty to evasion"
      ],
      "slots": [
       {
-       "tier": 16,
-       "name": "Water Gun",
+       "name": "Normal Tier 16 Water Gun",
        "affinity": [
         "All"
        ],
@@ -1298,8 +1249,37 @@
        ]
       },
       {
-       "tier": 16,
-       "name": "Clovered Gambeson",
+       "name": "Normal Tier 16 Clovered Gambeson",
+       "affinity": [
+        "Light",
+        "Titan Spirit"
+       ],
+       "enchants": [
+        "Gaia Element",
+        "Titan Spirit"
+       ]
+      },
+      {
+       "name": "Normal Tier 16 Hermes' Hat",
+       "affinity": [
+        "Air"
+       ],
+       "enchants": [
+        "Gaia Element"
+       ]
+      },
+      {
+       "name": "Normal Tier 16 Gemmed Footpaws",
+       "affinity": [
+        "Light",
+        "Bunny Spirit"
+       ],
+       "enchants": [
+        "Gaia Element"
+       ]
+      },
+      {
+       "name": "Normal Tier 16 Mantle of Splendor",
        "affinity": [
         "Light",
         "Titan Spirit"
@@ -1309,40 +1289,7 @@
        ]
       },
       {
-       "tier": 15,
-       "name": "Facechanger",
-       "affinity": [
-        "Kirin Spirit"
-       ],
-       "enchants": [
-        "Gaia Element"
-       ]
-      },
-      {
-       "tier": 15,
-       "name": "Slathered Slippers",
-       "affinity": [
-        "Earth",
-        "Water"
-       ],
-       "enchants": [
-        "Gaia Element"
-       ]
-      },
-      {
-       "tier": 16,
-       "name": "Mantle of Splendor",
-       "affinity": [
-        "Light",
-        "Titan Spirit"
-       ],
-       "enchants": [
-        "Gaia Element"
-       ]
-      },
-      {
-       "tier": 15,
-       "name": "Obsidian Lava Cake",
+       "name": "Normal Tier 15 Obsidian Lava Cake",
        "affinity": [
         "Fire"
        ],
@@ -1361,8 +1308,7 @@
      ],
      "slots": [
       {
-       "tier": 15,
-       "name": "Titan Admiral Arms",
+       "name": "Normal Tier 15 Titan Admiral Arms",
        "affinity": [
         "Light",
         "Water",
@@ -1373,8 +1319,7 @@
        ]
       },
       {
-       "tier": 16,
-       "name": "Clovered Gambeson",
+       "name": "Normal Tier 16 Clovered Gambeson",
        "affinity": [
         "Light",
         "Titan Spirit"
@@ -1384,8 +1329,7 @@
        ]
       },
       {
-       "tier": 16,
-       "name": "Hermes' Hat",
+       "name": "Normal Tier 16 Hermes' Hat",
        "affinity": [
         "Air"
        ],
@@ -1394,19 +1338,17 @@
        ]
       },
       {
-       "tier": 15,
-       "name": "Slathered Slippers",
+       "name": "Normal Tier 16 Gemmed Footpaws",
        "affinity": [
-        "Earth",
-        "Water"
+        "Light",
+        "Bunny Spirit"
        ],
        "enchants": [
         "Gaia Element"
        ]
       },
       {
-       "tier": 16,
-       "name": "Mantle of Splendor",
+       "name": "Normal Tier 16 Mantle of Splendor",
        "affinity": [
         "Light",
         "Titan Spirit"
@@ -1416,8 +1358,7 @@
        ]
       },
       {
-       "tier": 15,
-       "name": "Obsidian Lava Cake",
+       "name": "Normal Tier 15 Obsidian Lava Cake",
        "affinity": [
         "Fire"
        ],
@@ -1439,37 +1380,31 @@
     {
      "notes": [
       "Use this setup if your ninja/sensei has dagger master, sword master, or warlord",
-      "Enchant the weapon with titan if promoted",
+      "Enchant the gloves with titan if promoted",
       "Then enchant with griffin to 95% EVA for extreme quests or Ouroboros",
       "Extreme quests have a -20% penalty to evasion"
      ],
      "slots": [
       {
-       "tier": 15,
-       "name": "Titan Admiral Arms",
+       "name": "Normal Tier 16 Stallion Scythe",
        "affinity": [
-        "Light",
-        "Water",
-        "Titan Spirit"
+        "Horse Spirit"
        ],
        "enchants": [
         "Oblivion Element"
        ]
       },
       {
-       "tier": 16,
-       "name": "Clovered Gambeson",
+       "name": "Normal Tier 16 Horseman Armor",
        "affinity": [
-        "Light",
-        "Titan Spirit"
+        "Horse Spirit"
        ],
        "enchants": [
         "Oblivion Element"
        ]
       },
       {
-       "tier": 16,
-       "name": "Hermes' Hat",
+       "name": "Normal Tier 16 Hermes' Hat",
        "affinity": [
         "Air"
        ],
@@ -1478,16 +1413,19 @@
        ]
       },
       {
-       "tier": 13,
-       "name": "Pure Heart Gloves",
-       "affinity": [],
+       "name": "Normal Tier 15 Titan Admiral Gloves",
+       "affinity": [
+        "Light",
+        "Water",
+        "Titan Spirit"
+       ],
        "enchants": [
-        "Oblivion Element"
+        "Oblivion Element",
+        "Titan Spirit"
        ]
       },
       {
-       "tier": 16,
-       "name": "Gemmed Footpaws",
+       "name": "Normal Tier 16 Gemmed Footpaws",
        "affinity": [
         "Light",
         "Bunny Spirit"
@@ -1497,8 +1435,7 @@
        ]
       },
       {
-       "tier": 15,
-       "name": "Ring of Midas",
+       "name": "Normal Tier 15 Ring of Midas",
        "affinity": [
         "Gold",
         "Ancestor Spirit"
@@ -1512,25 +1449,24 @@
     {
      "notes": [
       "Use this setup if your ninja/sensei has bow master or marksman",
-      "Enchant the gloves with titan if promoted",
+      "Enchant the light armor with titan if promoted",
       "Enchant the rest with Griffin to 95% EVA for extreme quests or Ouroboros",
       "Extreme quests have a -20% penalty to evasion"
      ],
      "slots": [
       {
-       "tier": 15,
-       "name": "Banana Royale",
+       "name": "Normal Tier 16 Ornate Kaiyuan",
        "affinity": [
-        "Earth",
-        "Water"
+        "Air",
+        "Fire",
+        "Griffin Spirit"
        ],
        "enchants": [
         "Oblivion Element"
        ]
       },
       {
-       "tier": 16,
-       "name": "Clovered Gambeson",
+       "name": "Normal Tier 16 Clovered Gambeson",
        "affinity": [
         "Light",
         "Titan Spirit"
@@ -1540,8 +1476,7 @@
        ]
       },
       {
-       "tier": 16,
-       "name": "Hermes' Hat",
+       "name": "Normal Tier 16 Hermes' Hat",
        "affinity": [
         "Air"
        ],
@@ -1550,20 +1485,14 @@
        ]
       },
       {
-       "tier": 15,
-       "name": "Titan Admiral Gloves",
-       "affinity": [
-        "Light",
-        "Water",
-        "Titan Spirit"
-       ],
+       "name": "Normal Tier 13 Pure Heart Gloves",
+       "affinity": [],
        "enchants": [
         "Oblivion Element"
        ]
       },
       {
-       "tier": 16,
-       "name": "Gemmed Footpaws",
+       "name": "Normal Tier 16 Gemmed Footpaws",
        "affinity": [
         "Light",
         "Bunny Spirit"
@@ -1573,11 +1502,8 @@
        ]
       },
       {
-       "tier": 16,
-       "name": "Zeus' Thunderbolts",
-       "affinity": [
-        "Air"
-       ],
+       "name": "Normal Tier 16 Master-Fletched Arrows",
+       "affinity": [],
        "enchants": [
         "Oblivion Element"
        ]
@@ -1602,8 +1528,7 @@
      ],
      "slots": [
       {
-       "tier": 15,
-       "name": "Equine Liuqin",
+       "name": "Normal Tier 15 Equine Liuqin",
        "affinity": [
         "Kirin Spirit"
        ],
@@ -1612,8 +1537,7 @@
        ]
       },
       {
-       "tier": 16,
-       "name": "Clovered Gambeson",
+       "name": "Normal Tier 16 Clovered Gambeson",
        "affinity": [
         "Light",
         "Titan Spirit"
@@ -1623,26 +1547,24 @@
        ]
       },
       {
-       "tier": 15,
-       "name": "Facechanger",
+       "name": "Normal Tier 16 Fairlyn's Soulsight",
        "affinity": [
-        "Kirin Spirit"
+        "Dark",
+        "Spirit Spirit"
        ],
        "enchants": [
         "Tornado Element"
        ]
       },
       {
-       "tier": 13,
-       "name": "Pure Heart Gloves",
+       "name": "Normal Tier 13 Pure Heart Gloves",
        "affinity": [],
        "enchants": [
         "Tornado Element"
        ]
       },
       {
-       "tier": 16,
-       "name": "Gemmed Footpaws",
+       "name": "Normal Tier 16 Gemmed Footpaws",
        "affinity": [
         "Light",
         "Bunny Spirit"
@@ -1652,8 +1574,7 @@
        ]
       },
       {
-       "tier": 15,
-       "name": "Avatar of Magic",
+       "name": "Normal Tier 15 Avatar of Magic",
        "affinity": [
         "All"
        ],
@@ -1672,8 +1593,7 @@
      ],
      "slots": [
       {
-       "tier": 15,
-       "name": "Titan Admiral Arms",
+       "name": "Normal Tier 15 Titan Admiral Arms",
        "affinity": [
         "Light",
         "Water",
@@ -1684,8 +1604,7 @@
        ]
       },
       {
-       "tier": 16,
-       "name": "Clovered Gambeson",
+       "name": "Normal Tier 16 Clovered Gambeson",
        "affinity": [
         "Light",
         "Titan Spirit"
@@ -1695,26 +1614,24 @@
        ]
       },
       {
-       "tier": 16,
-       "name": "Hermes' Hat",
+       "name": "Normal Tier 16 Fairlyn's Soulsight",
        "affinity": [
-        "Air"
+        "Dark",
+        "Spirit Spirit"
        ],
        "enchants": [
         "Tornado Element"
        ]
       },
       {
-       "tier": 13,
-       "name": "Pure Heart Gloves",
+       "name": "Normal Tier 13 Pure Heart Gloves",
        "affinity": [],
        "enchants": [
         "Tornado Element"
        ]
       },
       {
-       "tier": 16,
-       "name": "Gemmed Footpaws",
+       "name": "Normal Tier 16 Gemmed Footpaws",
        "affinity": [
         "Light",
         "Bunny Spirit"
@@ -1724,8 +1641,7 @@
        ]
       },
       {
-       "tier": 15,
-       "name": "Avatar of Magic",
+       "name": "Normal Tier 15 Avatar of Magic",
        "affinity": [
         "All"
        ],
@@ -1752,8 +1668,7 @@
      ],
      "slots": [
       {
-       "tier": 15,
-       "name": "Cardboard Guard",
+       "name": "Normal Tier 15 Cardboard Guard",
        "affinity": [
         "Earth"
        ],
@@ -1762,8 +1677,7 @@
        ]
       },
       {
-       "tier": 16,
-       "name": "Clovered Gambeson",
+       "name": "Normal Tier 16 Clovered Gambeson",
        "affinity": [
         "Light",
         "Titan Spirit"
@@ -1773,18 +1687,17 @@
        ]
       },
       {
-       "tier": 16,
-       "name": "Hermes' Hat",
+       "name": "Normal Tier 16 Fairlyn's Soulsight",
        "affinity": [
-        "Air"
+        "Dark",
+        "Spirit Spirit"
        ],
        "enchants": [
         "Apotheosis Element"
        ]
       },
       {
-       "tier": 15,
-       "name": "Titan Admiral Gloves",
+       "name": "Normal Tier 15 Titan Admiral Gloves",
        "affinity": [
         "Light",
         "Water",
@@ -1795,8 +1708,7 @@
        ]
       },
       {
-       "tier": 16,
-       "name": "Gemmed Footpaws",
+       "name": "Normal Tier 16 Gemmed Footpaws",
        "affinity": [
         "Light",
         "Bunny Spirit"
@@ -1806,8 +1718,7 @@
        ]
       },
       {
-       "tier": 14,
-       "name": "Torc of Peace",
+       "name": "Normal Tier 14 Torc of Peace",
        "affinity": [
         "Light"
        ],
@@ -1833,8 +1744,7 @@
      ],
      "slots": [
       {
-       "tier": 16,
-       "name": "Blackthorn Scepter",
+       "name": "Normal Tier 16 Blackthorn Scepter",
        "affinity": [
         "Earth",
         "Dark"
@@ -1844,8 +1754,7 @@
        ]
       },
       {
-       "tier": 15,
-       "name": "Malady's Robe",
+       "name": "Normal Tier 15 Malady's Robe",
        "affinity": [
         "Light",
         "Ouroboros Spirit"
@@ -1855,16 +1764,17 @@
        ]
       },
       {
-       "tier": 16,
-       "name": "All-Knowing Cone",
-       "affinity": [],
+       "name": "Normal Tier 16 Fairlyn's Soulsight",
+       "affinity": [
+        "Dark",
+        "Spirit Spirit"
+       ],
        "enchants": [
         "Blistering Element"
        ]
       },
       {
-       "tier": 15,
-       "name": "Titan Admiral Boots",
+       "name": "Normal Tier 15 Titan Admiral Boots",
        "affinity": [
         "Light",
         "Water",
@@ -1875,16 +1785,14 @@
        ]
       },
       {
-       "tier": 15,
-       "name": "Ghost Trap",
+       "name": "Normal Tier 15 Ghost Trap",
        "affinity": [],
        "enchants": [
         "Blistering Element"
        ]
       },
       {
-       "tier": 15,
-       "name": "Avatar of Magic",
+       "name": "Normal Tier 15 Avatar of Magic",
        "affinity": [
         "All"
        ],
@@ -1910,19 +1818,16 @@
      ],
      "slots": [
       {
-       "tier": 15,
-       "name": "Eclipsed Wand",
+       "name": "Normal Tier 16 Stallion Scythe",
        "affinity": [
-        "Light",
-        "Dark"
+        "Horse Spirit"
        ],
        "enchants": [
         "Apotheosis Element"
        ]
       },
       {
-       "tier": 15,
-       "name": "Malady's Robe",
+       "name": "Normal Tier 15 Malady's Robe",
        "affinity": [
         "Light",
         "Ouroboros Spirit"
@@ -1932,16 +1837,17 @@
        ]
       },
       {
-       "tier": 16,
-       "name": "All-Knowing Cone",
-       "affinity": [],
+       "name": "Normal Tier 16 Fairlyn's Soulsight",
+       "affinity": [
+        "Dark",
+        "Spirit Spirit"
+       ],
        "enchants": [
         "Apotheosis Element"
        ]
       },
       {
-       "tier": 15,
-       "name": "Titan Admiral Boots",
+       "name": "Normal Tier 15 Titan Admiral Boots",
        "affinity": [
         "Light",
         "Water",
@@ -1952,16 +1858,14 @@
        ]
       },
       {
-       "tier": 15,
-       "name": "Ghost Trap",
+       "name": "Normal Tier 15 Ghost Trap",
        "affinity": [],
        "enchants": [
         "Apotheosis Element"
        ]
       },
       {
-       "tier": 15,
-       "name": "Avatar of Magic",
+       "name": "Normal Tier 15 Avatar of Magic",
        "affinity": [
         "All"
        ],
@@ -2060,19 +1964,16 @@
      ],
      "slots": [
       {
-       "tier": 15,
-       "name": "Eclipsed Wand",
+       "name": "Normal Tier 16 Stallion Scythe",
        "affinity": [
-        "Light",
-        "Dark"
+        "Horse Spirit"
        ],
        "enchants": [
         "Oblivion Element"
        ]
       },
       {
-       "tier": 15,
-       "name": "Malady's Robe",
+       "name": "Normal Tier 15 Malady's Robe",
        "affinity": [
         "Light",
         "Ouroboros Spirit"
@@ -2082,8 +1983,7 @@
        ]
       },
       {
-       "tier": 15,
-       "name": "Krampus Cookies",
+       "name": "Normal Tier 15 Krampus Cookies",
        "affinity": [
         "Dark",
         "Krampus Spirit"
@@ -2093,8 +1993,7 @@
        ]
       },
       {
-       "tier": 15,
-       "name": "Titan Admiral Boots",
+       "name": "Normal Tier 15 Titan Admiral Boots",
        "affinity": [
         "Light",
         "Water",
@@ -2105,16 +2004,14 @@
        ]
       },
       {
-       "tier": 15,
-       "name": "Ghost Trap",
+       "name": "Normal Tier 15 Ghost Trap",
        "affinity": [],
        "enchants": [
         "Oblivion Element"
        ]
       },
       {
-       "tier": 15,
-       "name": "Ghost Trap",
+       "name": "Normal Tier 15 Ghost Trap",
        "affinity": [],
        "enchants": [
         "Oblivion Element"
@@ -2285,12 +2182,11 @@
       "Enchant gloves with titan if promoted",
       "Enchant remaining items with Leviathan",
       "Enchant with the highest tier elements available to you",
-      "Due to their innate, it is recommended to enchant the weapon with dark element and the dessert with dark element but only if use T14 enchants for everything."
+      "Due to their innate, it is recommended to enchant the weapon with dark element but only if use T14 enchants for everything."
      ],
      "slots": [
       {
-       "tier": 15,
-       "name": "Darkensmog",
+       "name": "Normal Tier 15 Darkensmog",
        "affinity": [
         "Dark"
        ],
@@ -2299,8 +2195,7 @@
        ]
       },
       {
-       "tier": 14,
-       "name": "Wave Abbot Gi",
+       "name": "Normal Tier 14 Wave Abbot Gi",
        "affinity": [
         "Water"
        ],
@@ -2309,19 +2204,17 @@
        ]
       },
       {
-       "tier": 14,
-       "name": "Lilu's Secret Hat",
+       "name": "Normal Tier 16 Fairlyn's Soulsight",
        "affinity": [
-        "Water",
-        "Owl Spirit"
+        "Dark",
+        "Spirit Spirit"
        ],
        "enchants": [
         "Maelstrom Element"
        ]
       },
       {
-       "tier": 15,
-       "name": "Titan Admiral Gloves",
+       "name": "Normal Tier 15 Titan Admiral Gloves",
        "affinity": [
         "Light",
         "Water",
@@ -2332,22 +2225,17 @@
        ]
       },
       {
-       "tier": 15,
-       "name": "Ghost Trap",
+       "name": "Normal Tier 15 Ghost Trap",
        "affinity": [],
        "enchants": [
         "Maelstrom Element"
        ]
       },
       {
-       "tier": 15,
-       "name": "Krampus Cookies",
-       "affinity": [
-        "Dark",
-        "Krampus Spirit"
-       ],
+       "name": "Normal Tier 16 Poisoned Apple Pie",
+       "affinity": [],
        "enchants": [
-        "Oblivion Element"
+        "Maelstrom Element"
        ]
       }
      ]
@@ -2369,8 +2257,7 @@
      ],
      "slots": [
       {
-       "tier": 15,
-       "name": "Equine Liuqin",
+       "name": "Normal Tier 15 Equine Liuqin",
        "affinity": [
         "Kirin Spirit"
        ],
@@ -2379,8 +2266,7 @@
        ]
       },
       {
-       "tier": 15,
-       "name": "Malady's Robe",
+       "name": "Normal Tier 15 Malady's Robe",
        "affinity": [
         "Light",
         "Ouroboros Spirit"
@@ -2390,16 +2276,17 @@
        ]
       },
       {
-       "tier": 16,
-       "name": "All-Knowing Cone",
-       "affinity": [],
+       "name": "Normal Tier 16 Fairlyn's Soulsight",
+       "affinity": [
+        "Dark",
+        "Spirit Spirit"
+       ],
        "enchants": [
         "Tornado Element"
        ]
       },
       {
-       "tier": 15,
-       "name": "Titan Admiral Boots",
+       "name": "Normal Tier 15 Titan Admiral Boots",
        "affinity": [
         "Light",
         "Water",
@@ -2410,16 +2297,14 @@
        ]
       },
       {
-       "tier": 15,
-       "name": "Ghost Trap",
+       "name": "Normal Tier 15 Ghost Trap",
        "affinity": [],
        "enchants": [
         "Tornado Element"
        ]
       },
       {
-       "tier": 15,
-       "name": "Avatar of Magic",
+       "name": "Normal Tier 15 Avatar of Magic",
        "affinity": [
         "All"
        ],
@@ -2438,8 +2323,7 @@
      ],
      "slots": [
       {
-       "tier": 15,
-       "name": "Titan Admiral Arms",
+       "name": "Normal Tier 15 Titan Admiral Arms",
        "affinity": [
         "Light",
         "Water",
@@ -2450,8 +2334,7 @@
        ]
       },
       {
-       "tier": 15,
-       "name": "Malady's Robe",
+       "name": "Normal Tier 15 Malady's Robe",
        "affinity": [
         "Light",
         "Ouroboros Spirit"
@@ -2461,16 +2344,17 @@
        ]
       },
       {
-       "tier": 16,
-       "name": "All-Knowing Cone",
-       "affinity": [],
+       "name": "Normal Tier 16 Fairlyn's Soulsight",
+       "affinity": [
+        "Dark",
+        "Spirit Spirit"
+       ],
        "enchants": [
         "Tornado Element"
        ]
       },
       {
-       "tier": 15,
-       "name": "Titan Admiral Boots",
+       "name": "Normal Tier 15 Titan Admiral Boots",
        "affinity": [
         "Light",
         "Water",
@@ -2481,16 +2365,14 @@
        ]
       },
       {
-       "tier": 15,
-       "name": "Ghost Trap",
+       "name": "Normal Tier 15 Ghost Trap",
        "affinity": [],
        "enchants": [
         "Tornado Element"
        ]
       },
       {
-       "tier": 15,
-       "name": "Avatar of Magic",
+       "name": "Normal Tier 15 Avatar of Magic",
        "affinity": [
         "All"
        ],
