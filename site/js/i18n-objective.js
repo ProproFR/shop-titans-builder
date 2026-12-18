@@ -66,3 +66,11 @@ addMessages('en', {
   'sc.sum.todo': '{n} screenshot(s) in progress…', 'sc.sum.auto': '{n} updated on their own', 'sc.sum.same': '{n} already up to date',
   'sc.sum.check': '{n} to check', 'sc.sum.new': '{n} new hero(es)', 'sc.sum.champ': '{n} champion(s)', 'sc.sum.fail': '{n} unreadable',
 });
+
+// Coût réel des améliorations (page Plan & améliorations).
+addMessages('fr', {
+  'up.cost': 'Valeur : {v} or', 'up.costHint': 'Valeur en or de l\'objet dans le jeu. L\'effort tient compte de ce prix comparé à l\'équipement actuel du héros, de l\'origine de l\'objet (coffre, antiquaire) et de votre Collection.',
+});
+addMessages('en', {
+  'up.cost': 'Value: {v} gold', 'up.costHint': 'In-game gold value of the item. Effort accounts for this price compared to the hero\'s current gear, the item\'s origin (chest, antique shop) and your Collection.',
+});

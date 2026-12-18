@@ -44,7 +44,8 @@ export function nextActionCard(heroes, all = null) {
     h('div', { class: 'actions' }, h('a', { class: 'button', href: `#/roster?edit=${u.hero.id}` }, t('na.do')), h('a', { class: 'btn-small', href: '#/upgrades' }, t('na.more'))));
 }
 
-const dots = (n) => h('span', { class: 'effort', 'aria-label': t('up.effortAria', { n }) }, '●'.repeat(n) + '○'.repeat(Math.max(0, 5 - n)));
+const dots = (n) => { const k = Math.round(n); return h('span', { class: 'effort', 'aria-label': t('up.effortAria', { n: k }) }, '●'.repeat(k) + '○'.repeat(Math.max(0, 5 - k))); };
+const goldTxt = (v) => (v >= 1e6 ? `${fmt(v / 1e6, v < 1e7 ? 1 : 0)} M` : v >= 1e3 ? `${fmt(v / 1e3, 0)} k` : fmt(v));
 
 function row(u, rank, maxP) {
   const hero = u.hero;
@@ -63,6 +64,7 @@ function row(u, rank, maxP) {
       h('div', { class: 'upgrade-meta small' },
         h('span', {}, t('up.gain'), ' ', h('strong', {}, pctTxt(u.gain)), u.estimate ? h('span', { class: 'muted' }, ` (${t('up.estimate')})`) : null),
         h('span', {}, t('up.effort'), ' ', dots(u.effort)),
+        u.cost ? h('span', { title: t('up.costHint') }, t('up.cost', { v: goldTxt(u.cost) })) : null,
         h('span', { class: 'prio-bar', role: 'img', 'aria-label': t('up.prioAria', { p: fmt(u.priority, 1) }) }, h('span', { style: `width:${Math.max(4, Math.round(100 * u.priority / maxP))}%` }))),
     h('p', { class: 'small' }, h('a', { href: `#/roster?edit=${hero.id}` }, t('up.edit'))));
 }
@@ -116,7 +118,8 @@ function planSection(title, hint, items, more) {
     h('ol', { class: 'plan-list' }, items), more || null);
 }
 const planItem = (u) => h('li', {}, h('a', { href: `#/roster?edit=${u.hero.id}` }, h('strong', {}, u.hero.name)), ` — ${describe(u)} `,
-  h('span', { class: 'tag tag-ok' }, pctTxt(u.gain)), u.weight > 1 ? h('span', { class: 'muted small' }, ` · ${t(u.weight > 1.5 ? 'up.inGeneral' : 'up.inElem')}`) : null);
+  h('span', { class: 'tag tag-ok' }, pctTxt(u.gain)), u.weight > 1 ? h('span', { class: 'muted small' }, ` · ${t(u.weight > 1.5 ? 'up.inGeneral' : 'up.inElem')}`) : null,
+  u.cost ? h('span', { class: 'muted small' }, ` · ${t('up.cost', { v: goldTxt(u.cost) })}`) : null);
 
 function seedBlock(heroes) {
   const stock = store.getSeedStock();

@@ -93,6 +93,10 @@ Champs clés :
 
 14. **Parangon (v26.11)** : niveau Parangon 0-50 (héros niveau 50 et champions), 5e emplacement de compétence à Parangon 50, XP restante d'après l'onglet « Hero Levels » (niveaux 51-100), suggestion « Parangon » dans le plan d'améliorations. `heroLevels.json` : niveaux 1-50 {level, maxTier, xp}, puis {level, paragon, xp} ; `build_data.py` reconnaît les colonnes par en-tête ou par valeurs, avec une table de paliers de secours.
 
+15. **Prochain objectif** (`objective.js`, carte en haut des Équipes et du Plan) : zones de `questcaps.json` dans l'ordre du jeu ; objectif = première zone dont le Facile ne passe pas (marge de survie ≥ 1,2, champion de l'élément de la barrière) ; diagnostic (qui tombe, dégâts manquants, DEF du tank vs seuils) ; améliorations choisies une à une sur ce combat ; « presque à portée » = difficultés non passées des zones ouvertes.
+16. **Import rapide** (page Importer) : captures traitées une par une ; un héros reconnu par son nom est mis à jour sans relecture si la classe est la même, les objets/compétences sont sûrs ou identiques à la sauvegarde, et chaque stat est identique ou lue avec confiance (écart < 40 %). Préférence `scanAuto`.
+17. **Coût réel** : effort d'un objet = 2 + log2(valeur de l'objet / valeur médiane de l'équipement du héros), +1 coffre/antiquaire, −0,5 si déjà fabriqué ; qualité = base + écart de prix (±1). Valeur en or affichée.
+
 ## Limites connues
 
 - Stats de classe au niveau 1 seulement ; enchantements/esprits non chiffrés ; le guide est donc pessimiste pour les DPS.

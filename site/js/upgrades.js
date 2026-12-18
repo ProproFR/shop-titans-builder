@@ -24,6 +24,22 @@ const EVA_CAP = 0.78;
 export const RECENT_DAYS = 30;
 const RECENT_FACTOR = 0.15; // priorité d'un nouvel objet sur cet emplacement
 const HERO_RECENT_DAYS = 7, HERO_RECENT_FACTOR = 0.75; // héros amélioré cette semaine : on laisse passer les autres d'abord
+// Coût réel (estimation) : la valeur en or de l'objet (données du jeu), comparée à ce que le héros porte déjà.
+// Un objet deux fois plus cher que l'équipement actuel = +1 d'effort ; un objet de coffre ou d'antiquaire = +1 ;
+// un objet déjà fabriqué (Collection) = -0,5. Une montée de qualité coûte plus cher sur un objet cher.
+const clampEffort = (e) => Math.min(5, Math.max(1, Math.round(e * 2) / 2));
+const refValue = (hero) => {
+  const v = hero.gear.map((g) => (D.itemByName.get(g.item) || {}).value).filter((x) => x > 0).sort((a, b) => a - b);
+  return v.length ? v[Math.floor(v.length / 2)] : 0;
+};
+const relCost = (it, ref) => (it && it.value > 0 && ref > 0 ? it.value / ref : 1);
+function itemEffort(it, ref) {
+  let e = 2 + Math.log2(relCost(it, ref));
+  if ((it.origin || 'base') !== 'base') e += 1;
+  if (bestQuality(it.name)) e -= 0.5;
+  return clampEffort(e);
+}
+const qualityEffort = (it, next, ref) => clampEffort(QUALITY_EFFORT[next] + Math.max(-1, Math.min(1, Math.log2(relCost(it, ref)))));
 const daysSince = (ts) => (ts ? (Date.now() - ts) / 86400000 : Infinity);
 const ROLE_W = { tank: { o: 0.25, s: 0.75 }, rogue: { o: 0.55, s: 0.45 }, caster: { o: 0.7, s: 0.3 } };
 
@@ -85,6 +101,7 @@ export function heroUpgrades(hero) {
   const out = [];
   const add = (u) => { if (u.gain > 0.001) out.push({ hero, cls, ...u }); };
   const maxTier = D.maxTierByLevel.get(Math.min(hero.level || D.maxLevel, D.maxLevel)) || D.maxItemTier;
+  const ref = refValue(hero);
   const bis = closestBis(cls, hero);
   const prof = PROFILES[role === 'tank' ? 'tank' : 'dps'];
 
@@ -96,7 +113,7 @@ export function heroUpgrades(hero) {
       const qi = QUALITY_ORDER.indexOf(g.quality || 'Normal');
       if (qi >= 0 && qi < QUALITY_ORDER.length - 1) {
         const next = QUALITY_ORDER[qi + 1];
-        add({ kind: 'quality', slot: i, item: it.name, from: g.quality || 'Normal', to: next, effort: QUALITY_EFFORT[next],
+        add({ kind: 'quality', slot: i, item: it.name, from: g.quality || 'Normal', to: next, effort: qualityEffort(it, next, ref), cost: it.value || 0,
           gain: gainOf(hero, role, (h2) => { h2.gear[i].quality = next; }) });
       }
     }
@@ -122,7 +139,7 @@ export function heroUpgrades(hero) {
     if (bestItem && bestItem.gain >= 0.02) {
       const d = daysSince(g.since);
       add({ kind: 'item', slot: i, item: it ? it.name : '', to: bestItem.item.name, toTier: bestItem.item.tier, bis: bestItem.bis, toQuality: bestItem.toQuality,
-        effort: EFFORT.item + (it && bestItem.item.tier > it.tier + 1 ? 1 : 0), gain: bestItem.gain, recent: d < RECENT_DAYS ? Math.max(0, Math.floor(d)) : null });
+        effort: itemEffort(bestItem.item, ref), cost: bestItem.item.value || 0, gain: bestItem.gain, recent: d < RECENT_DAYS ? Math.max(0, Math.floor(d)) : null });
     }
     // 3) Élément : absent ou plus faible que le meilleur enchantement de l'élément du héros.
     const el = mainElement(hero, cls);
