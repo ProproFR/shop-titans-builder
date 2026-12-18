@@ -50,3 +50,19 @@ addMessages('en', {
   'obj.goReplace': 'See heroes to replace',
   'obj.note': 'Site estimate, using your screenshot stats: a quest counts as cleared with a 20% survival margin. Elements and spirits are not counted here.',
 });
+
+// Import rapide de plusieurs captures (page Importer).
+addMessages('fr', {
+  'sc.autoLabel': 'Import rapide : mettre à jour tout seul les héros déjà enregistrés quand tout est lu avec certitude',
+  'sc.autoHint': 'Déposez toutes vos captures d\'un coup. Seules les captures à vérifier (nouveau héros, objet ou chiffre incertain) restent ouvertes en haut.',
+  'sc.autoSaved': 'mis à jour tout seul ({n} changement(s))', 'sc.autoSame': 'déjà à jour', 'sc.details': 'Voir le détail',
+  'sc.sum.todo': '{n} capture(s) en cours…', 'sc.sum.auto': '{n} mis à jour tout seuls', 'sc.sum.same': '{n} déjà à jour',
+  'sc.sum.check': '{n} à vérifier', 'sc.sum.new': '{n} nouveau(x) héros', 'sc.sum.champ': '{n} champion(s)', 'sc.sum.fail': '{n} illisible(s)',
+});
+addMessages('en', {
+  'sc.autoLabel': 'Quick import: update saved heroes on its own when everything is read with certainty',
+  'sc.autoHint': 'Drop all your screenshots at once. Only the ones to check (new hero, uncertain item or number) stay open at the top.',
+  'sc.autoSaved': 'updated on its own ({n} change(s))', 'sc.autoSame': 'already up to date', 'sc.details': 'Show details',
+  'sc.sum.todo': '{n} screenshot(s) in progress…', 'sc.sum.auto': '{n} updated on their own', 'sc.sum.same': '{n} already up to date',
+  'sc.sum.check': '{n} to check', 'sc.sum.new': '{n} new hero(es)', 'sc.sum.champ': '{n} champion(s)', 'sc.sum.fail': '{n} unreadable',
+});

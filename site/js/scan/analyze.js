@@ -227,12 +227,15 @@ export async function analyze(img, { onProgress } = {}) {
   const lv = readNumber(img, R.level);
   if (onProgress) onProgress(null, null, 'name');
   const nm = await readName(img, R.name);
+  const rd = nums ? { power: num(R.power), hp: num(R.stats.hp), atk: num(R.stats.atk), def: num(R.stats.def) } : null;
   return {
     name: nm ? nm.name : '', nameConfidence: nm ? nm.confidence : 0, heroElement: heroEl,
     tab: R.tab, panel, regions: R, _I: I, _ref: ref,
     classes, cls,
     level: lv.value && lv.value <= D.maxLevel ? lv.value : null,
-    stats: nums ? { power: num(R.power).value, hp: num(R.stats.hp).value, atk: num(R.stats.atk).value, def: num(R.stats.def).value, eva: evaRead.value, evaShown: evaRead.shown ?? null, elem: elemTotal } : null,
+    stats: nums ? { power: rd.power.value, hp: rd.hp.value, atk: rd.atk.value, def: rd.def.value, eva: evaRead.value, evaShown: evaRead.shown ?? null, elem: elemTotal } : null,
+    // Confiance de lecture de chaque stat (0-1) : sert à l'import rapide.
+    statConf: nums ? { hp: rd.hp.confidence, atk: rd.atk.confidence, def: rd.def.confidence, eva: evaRead.confidence ?? 0 } : null,
     skills, gear,
   };
 }

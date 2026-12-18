@@ -253,7 +253,29 @@ function syncPrompt(code, onDone) {
   return box;
 }
 
-function renderCard(card, img, res, fileName, onSaved) {
+/**
+ * Import rapide : la capture peut être enregistrée sans relecture si le héros est reconnu par son nom,
+ * avec la même classe, et si les objets, les compétences et les stats sont tous lus avec certitude.
+ */
+// Une valeur identique à la sauvegarde confirme la lecture ; une valeur qui change doit être lue avec certitude.
+const STAT_SURE = 0.5, STAT_JUMP = 0.4; // au-delà de ±40 % d'écart d'un coup, on fait relire
+function sureFor(d, res) {
+  const old = d.existing;
+  if (!old || res.tab !== 'infos' || !res.cls || old.classId !== d.classId || !res.stats) return false;
+  const conf = res.statConf || {};
+  for (const k of ['hp', 'atk', 'def', 'eva']) {
+    const v = res.stats[k], o = old.stats && old.stats[k];
+    if (v == null || !(v >= 0) || (k !== 'eva' && !(v > 0))) return false;
+    if (o === v) continue;
+    if (!(conf[k] >= STAT_SURE)) return false;
+    if (o > 0 && Math.abs(v / o - 1) > STAT_JUMP) return false;
+  }
+  if (!d.gear.every((g, i) => g.item && res.gear[i] && (res.gear[i].conf >= SURE || (old.gear[i] && old.gear[i].item === g.item)))) return false;
+  return res.skills.slice(1).every((s, k) => !d.skills[k] || s.conf >= SURE || (old.skills || []).some((x) => x.family === d.skills[k].family));
+}
+
+/** @returns {'auto'|'same'|'check'|'new'} ce qui a été fait (import rapide) ou ce qu'il reste à faire. */
+function renderCard(card, img, res, fileName, onSaved, opts = {}) {
   const d = draftFrom(res);
   const msg = h('div', { role: 'status', 'aria-live': 'polite' });
   const nameNote = h('p', { class: 'small', 'aria-live': 'polite' });
@@ -420,11 +442,34 @@ function renderCard(card, img, res, fileName, onSaved) {
     draw();
   }
 
+  // Import rapide : on enregistre seul ce qui est sûr, et la carte se replie en une ligne (détail sur demande).
+  const collapse = (key, diffs) => {
+    card.classList.add('scan-done');
+    card.replaceChildren(h('div', { class: 'scan-head' },
+      h('p', {}, h('strong', {}, d.name), ' — ', t(key, { n: diffs.length }), diffs.length ? h('span', { class: 'small muted' }, ` (${diffs.slice(0, 3).join(' ; ')}${diffs.length > 3 ? ' …' : ''})`) : ''),
+      h('button', { type: 'button', class: 'btn-small', onclick: () => { card.classList.remove('scan-done'); draw(); } }, t('sc.details'))));
+  };
+  if (opts.auto && sureFor(d, res)) {
+    const diffs = diffWithSaved(d, d.existing);
+    if (!diffs.length) { collapse('sc.autoSame', diffs); return 'same'; }
+    save(false);
+    if (d.updated) { collapse('sc.autoSaved', diffs); return 'auto'; }
+  }
   draw();
+  return d.existing || d.match ? 'check' : 'new';
 }
 
 export function render(root, ctx) {
   const list = h('div', { class: 'scan-list' });
+  // Import rapide (par défaut) : héros déjà enregistrés et lus avec certitude -> mis à jour sans relecture.
+  let auto = store.getPref('scanAuto', true);
+  const counts = { auto: 0, same: 0, check: 0, new: 0, fail: 0, champ: 0, todo: 0 };
+  const summary = h('p', { class: 'note scan-summary', role: 'status', 'aria-live': 'polite', hidden: true });
+  const drawSummary = () => {
+    const parts = ['auto', 'same', 'check', 'new', 'champ', 'fail'].filter((k) => counts[k]).map((k) => t(`sc.sum.${k}`, { n: counts[k] }));
+    summary.hidden = !parts.length && !counts.todo;
+    summary.textContent = (counts.todo ? `${t('sc.sum.todo', { n: counts.todo })} ` : '') + parts.join(' · ');
+  };
   const handle = async (file) => {
     if (!file || !/^image\//.test(file.type)) return;
     const card = h('section', { class: 'card scan-card' }, h('p', { role: 'status' }, t('sc.loading')));
@@ -434,16 +479,29 @@ export function render(root, ctx) {
       const status = card.querySelector('[role=status]');
       const res = await analyze(img, { onProgress: (n, total) => { status.textContent = n == null ? `${t('sc.loading')} ${t('sc.readingName')}` : `${t('sc.loading')} ${t('sc.icons', { n, total })}`; } });
       const champ = championOf(res.name);
-      if (champ) renderChampionCard(card, img, res, champ, file.name || '');
-      else renderCard(card, img, res, file.name || '', drawHeroes);
+      if (champ) { renderChampionCard(card, img, res, champ, file.name || ''); counts.champ++; }
+      else {
+        const r = renderCard(card, img, res, file.name || '', drawHeroes, { auto });
+        counts[r] = (counts[r] || 0) + 1;
+        if (r === 'auto') drawHeroes();
+        if (r === 'auto' || r === 'same') list.append(card); // les cartes à relire restent en haut
+      }
     } catch (e) {
       console.error(e);
+      counts.fail++;
       const key = e.message === 'panel' ? 'sc.noPanel' : null;
       card.replaceChildren(h('p', { class: 'error', role: 'alert' }, key ? t(key) : `${t('sc.fail')} ${e.message}`),
         h('button', { type: 'button', class: 'btn-small', onclick: () => card.remove() }, t('sc.remove')));
     }
   };
-  const handleAll = (files) => { [...files].forEach(handle); };
+  // Une capture après l'autre (mémoire et calcul raisonnables sur téléphone, même avec 30 captures).
+  let queue = Promise.resolve();
+  const handleAll = (files) => {
+    const imgs = [...files].filter((f) => f && /^image\//.test(f.type));
+    counts.todo += imgs.length; drawSummary();
+    for (const f of imgs) queue = queue.then(() => handle(f)).finally(() => { counts.todo--; drawSummary(); });
+  };
+  const autoBox = h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: auto, onchange: (e) => { auto = e.target.checked; store.setPref('scanAuto', auto); } }), ' ', t('sc.autoLabel'));
 
   const input = h('input', { type: 'file', id: 'scan-file', accept: 'image/*', multiple: true, onchange: () => { handleAll(input.files); input.value = ''; } });
   const drop = h('div', { class: 'drop-zone' },
@@ -507,6 +565,6 @@ export function render(root, ctx) {
     h('p', { class: 'small' }, t('sc.private'), ' ', t('sc.tips')),
     h('p', { class: 'note' }, t('sc.estimate')),
     ...(store.storageOk() ? [] : [h('p', { class: 'note', role: 'alert' }, t('ro.noStorage'))]),
-    drop, list, heroesBox);
+    drop, h("div", { class: "scan-auto small" }, autoBox, h("p", { class: "muted small" }, t("sc.autoHint"))), summary, list, heroesBox);
   drawHeroes();
 }
