@@ -80,7 +80,7 @@ function coverageCard(heroes) {
 
 function render2(body, plan) {
   clear(body);
-  const { target, kit, swaps, info, recruits } = plan;
+  const { target, kit, swaps, info, recruits, suggest } = plan;
 
   // 1. Décision : remplacements choisis par le site.
   const dec = h('section', { class: 'card next-action', 'aria-labelledby': 'rp-dec' }, h('h2', { id: 'rp-dec', class: 'next-kicker' }, t('rp.decTitle')));
@@ -92,7 +92,7 @@ function render2(body, plan) {
   const outIds = new Set(swaps.map((s) => s.out.hero.id));
   const idle = info.filter((x) => !x.teams.length).sort((a, b) => a.power - b.power);
   const cheap = info.filter((x) => x.teams.length && x.loss < 0.03).sort((a, b) => a.loss - b.loss);
-  const sec2 = h('details', { class: 'card rp-more' }, h('summary', {}, h('strong', {}, t('rp.idleTitle', { n: idle.length }))), h('p', { class: 'small muted' }, t('rp.idleHint')));
+  const sec2 = h('details', { class: 'card rp-more', open: true }, h('summary', {}, h('strong', {}, t('rp.idleTitle', { n: idle.length }))), h('p', { class: 'small muted' }, t('rp.idleHint')));
   const rowFor = (x) => {
     const weak = x.weak;
     const tags = [];
@@ -105,6 +105,10 @@ function render2(body, plan) {
     if (x.mixed) lines.push(t('rp.mixedLine'));
     if (x.low) lines.push(t('rp.lowLine'));
     if (!weak && !x.teams.length) lines.push(t('rp.reserveLine'));
+    const r = suggest && suggest.get(x.hero.id);
+    if (r) {
+      lines.unshift(h('span', { class: 'rp-by' }, '→ ', t('rp.byClass'), ' ', h('a', { href: `#/builds?c=${r.cls.id}` }, h('strong', {}, r.cls.name)), ' ', elIco(r.el, 16), ` (${elName(r.el)})`));
+    }
     return heroRow(x, tags, lines);
   };
   if (idle.length) sec2.append(h('ul', { class: 'unit-list' }, idle.map(rowFor)));

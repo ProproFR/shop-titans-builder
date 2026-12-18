@@ -225,5 +225,22 @@ export function rosterPlan(heroes, size = 4, { maxSwaps = 3, kitQ = 0.5 } = {}) 
     if (s.net <= 0.02 || usedH.has(s.out.hero.id) || usedC.has(s.recruit.cls.id) || usedEl.has(s.recruit.el)) continue;
     swaps.push(s); usedH.add(s.out.hero.id); usedC.add(s.recruit.cls.id); usedEl.add(s.recruit.el);
   }
-  return { target, base, info, recruits, replaceable, swaps, kit, size };
+  // Classe conseillée pour CHAQUE héros remplaçable (pas seulement les 3 remplacements choisis) :
+  // le meilleur essai pour ce héros, sinon la meilleure recrue encore libre (classes variées si possible).
+  // (chaque classe au plus 3 fois, pour varier). Les « réserves solides » n'en reçoivent pas.
+  const suggest = new Map(swaps.map((s) => [s.out.hero.id, s.recruit]));
+  const usedN = new Map();
+  for (const s of swaps) usedN.set(s.recruit.cls.id, (usedN.get(s.recruit.cls.id) || 0) + 1);
+  const pool = recruits.filter((r) => r.gain > 0);
+  const shown = info.filter((x) => x.weak && (!x.teams.length || x.loss < 0.03)).sort((a, b) => a.loss - b.loss || a.power - b.power);
+  for (const x of shown) {
+    if (suggest.has(x.hero.id)) continue;
+    const order = [...tries.filter((tr) => tr.out === x && tr.net > 0).map((tr) => tr.recruit), ...pool];
+    // Pas sa propre classe, ni une classe que vous avez déjà en double (sinon on recrée un doublon).
+    const ok = (rr) => rr.cls.id !== x.hero.classId && (usedN.get(rr.cls.id) || 0) < 2;
+    const r = order.find((rr) => rr.cls.id !== x.hero.classId && (rr.owned || 0) < 2 && (usedN.get(rr.cls.id) || 0) < 3) || order.find(ok);
+    if (!r) continue;
+    suggest.set(x.hero.id, r); usedN.set(r.cls.id, (usedN.get(r.cls.id) || 0) + 1);
+  }
+  return { target, base, info, recruits, replaceable, swaps, suggest, kit, size };
 }

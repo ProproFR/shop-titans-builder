@@ -102,3 +102,5 @@ addMessages('en', {
   'cv.allOk': 'Every element has at least 3 heroes across 2 types: a good base for the Tower and its modifiers.',
   'cv.hint': 'Community rule: at least 3 heroes per element, across at least 2 types (Fighter, Rogue, Spellcaster), to adapt to modifiers. A hero\'s element = that of most of their items.',
 });
+addMessages('fr', { 'rp.byClass': 'remplacer par un' });
+addMessages('en', { 'rp.byClass': 'replace with a' });
