@@ -6,6 +6,7 @@ import { h, clear, icon, fmt, select, numberField } from '../dom.js';
 import { rankUpgrades, seedPlan, planWeights } from '../upgrades.js';
 import { qualityName, enchantLabel, spiritLabel } from '../i18n-names.js';
 import * as store from '../store.js';
+import { objectiveCard } from './objective-card.js';
 
 const KINDS = ['item', 'quality', 'skill', 'skillSwap', 'paragon', 'element', 'spirit', 'evaCap'];
 const ROMAN = ['', 'I', 'II', 'III', 'IV'];
@@ -155,7 +156,7 @@ export function render(root, ctx) {
     onclick: () => { store.setPref('upView', m); location.hash = `#/upgrades?v=${m}`; } }, t(`pl.view.${m}`)))));
   if (mode === 'list') { root.append(h('p', { class: 'lead' }, t('up.intro'))); renderList(root, ctx, heroes, all); return; }
 
-  root.append(h('p', { class: 'lead' }, t('pl.intro')), nextActionCard(heroes, all) || '');
+  root.append(h('p', { class: 'lead' }, t('pl.intro')), nextActionCard(heroes, all) || '', objectiveCard(heroes) || '');
   // Enchantements regroupés par héros (éléments + esprits) : un passage dans l'éditeur règle tout.
   const ench = new Map();
   for (const u of all) if ((u.kind === 'element' || u.kind === 'spirit') && !u.replace) { const e = ench.get(u.hero.id) || { hero: u.hero, el: 0, sp: 0, gain: 0, weight: u.weight }; e[u.kind === 'element' ? 'el' : 'sp']++; e.gain += u.gain; ench.set(u.hero.id, e); }

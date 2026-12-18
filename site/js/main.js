@@ -6,6 +6,7 @@ import './i18n-guide.js';
 import './i18n-legal.js';
 import './i18n-scan.js';
 import './i18n-paragon.js';
+import './i18n-objective.js';
 import './i18n-replace.js';
 import './i18n-collection.js';
 import { t, getLang, setLang, onLangChange } from './i18n.js';

@@ -24,11 +24,11 @@ const median = (a) => quantile(a, 0.5);
 const sigOf = (heroes, size) => `${size}|${heroes.map((x) => `${x.id}:${x.classId}:${x.level}:${(x.stats && [x.stats.atk, x.stats.def, x.stats.hp].join(','))}`).join(';')}`;
 
 /** Tous les niveaux de boss (Quêtes principales, STC Hub), du plus facile au plus dur (PV). */
-function bossLevels() {
+export function bossLevels() {
   const out = [];
   for (const a of (D.questcaps && D.questcaps.areas) || []) for (const L of a.levels) {
     if (!L.hp || !L.defCaps) continue;
-    out.push({ name: a.name, difficulty: L.difficulty, mob: { hp: L.hp, atk: L.atk, aoe: L.aoe, caps: capsOf(L) } });
+    out.push({ name: a.name, difficulty: L.difficulty, barrier: L.barrier || '', minPower: L.minPower || 0, mob: { hp: L.hp, atk: L.atk, aoe: L.aoe, caps: capsOf(L) } });
   }
   return out.sort((x, y) => x.mob.hp - y.mob.hp || x.mob.atk - y.mob.atk);
 }

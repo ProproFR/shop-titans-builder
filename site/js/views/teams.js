@@ -9,6 +9,7 @@ import * as store from '../store.js';
 import { levelLabel } from '../hero.js';
 import { rankUpgrades } from '../upgrades.js';
 import { describe as describeUp, pctTxt } from './upgrades.js';
+import { objectiveCard } from './objective-card.js';
 
 const ELEMS = ['Fire', 'Water', 'Air', 'Earth', 'Light', 'Dark'];
 const elName = (el) => t('tm.el.' + el);
@@ -75,6 +76,8 @@ export function render(root, ctx) {
     h('details', {}, h('summary', {}, t('tm.busyTitle', { n: busy.size })), h('p', { class: 'small muted' }, t('tm.busyHint')),
       h('div', { class: 'chips' }, [...heroes].sort((a, b) => a.name.localeCompare(b.name)).map((x) => h('label', { class: 'chip-add chip-check' },
         h('input', { type: 'checkbox', checked: busy.has(x.id), onchange: (e) => { if (e.target.checked) busy.add(x.id); else busy.delete(x.id); store.setPref('busyHeroes', [...busy]); questSel.querySelector('summary').textContent = t('tm.busyTitle', { n: busy.size }); draw(); } }), x.name)))));
+  const obj = objectiveCard(heroes, size);
+  if (obj) root.insertBefore(obj, body);
   root.insertBefore(questSel, body);
 
   const target = teamTarget(heroes, size);
