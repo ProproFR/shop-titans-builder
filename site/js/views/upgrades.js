@@ -7,7 +7,7 @@ import { rankUpgrades, seedPlan, planWeights } from '../upgrades.js';
 import { qualityName, enchantLabel, spiritLabel } from '../i18n-names.js';
 import * as store from '../store.js';
 
-const KINDS = ['item', 'quality', 'skill', 'skillSwap', 'element', 'spirit', 'evaCap'];
+const KINDS = ['item', 'quality', 'skill', 'skillSwap', 'paragon', 'element', 'spirit', 'evaCap'];
 const ROMAN = ['', 'I', 'II', 'III', 'IV'];
 export const pctTxt = (g) => `+${fmt(g * 100, g < 0.1 ? 1 : 0)} %`;
 const enchLbl = (n) => { const e = D.enchantByName.get(n); return e ? enchantLabel(e) : n; };
@@ -20,6 +20,8 @@ export function describe(u) {
     case 'item': return t(u.item ? 'up.d.item' : 'up.d.itemEmpty', { slot, item: u.item, to: u.to, tier: u.toTier }) + (u.toQuality ? ` ${t('up.d.knownQ', { q: qualityName(u.toQuality) })}` : '');
     case 'skill': return t('up.d.skill', { skill: skillLabel(u.item, u.from), to: `${skillGameName(u.item, u.to)} (${ROMAN[u.to] || u.to})` });
     case 'skillSwap': return t('up.d.skillSwap', { skill: skillLabel(u.item, (u.hero.skills[u.slot] || {}).tier), to: skillLabel(u.to, u.toTier) });
+    case 'paragon': return u.five ? t('up.d.paragon5', { to: skillLabel(u.to, u.toTier) })
+      : t('up.d.paragon', { n: (D.maxParagon || 50) - (u.paragon || 0), xp: fmt(Math.round((u.xpLeft || 0) / 1e6)), to: skillLabel(u.to, u.toTier) });
     case 'element': return t(u.from ? 'up.d.elementUp' : 'up.d.element', { slot, item: u.item, from: enchLbl(u.from), to: enchLbl(u.to) });
     case 'spirit': return t(u.to ? 'up.d.spirit' : 'up.d.spiritAny', { slot, item: u.item, to: spiritLabel(u.to) });
     case 'evaCap': return t('up.d.evaCap', { waste: u.waste });
@@ -161,7 +163,7 @@ export function render(root, ctx) {
   root.append(
     planSection(t('pl.items'), t('pl.itemsHint'), take(all, ['item'], 5).map(planItem)),
     planSection(t('pl.quality'), t('pl.qualityHint'), take(all, ['quality'], 4).map(planItem)),
-    planSection(t('pl.skills'), t('pl.skillsHint'), take(all, ['skillSwap', 'skill'], 4).map(planItem)),
+    planSection(t('pl.skills'), t('pl.skillsHint'), take(all, ['skillSwap', 'skill', 'paragon'], 4).map(planItem)),
     planSection(t('pl.ench'), t('pl.enchHint'), enchTop.map((e) => h('li', {}, h('a', { href: `#/roster?edit=${e.hero.id}` }, h('strong', {}, e.hero.name)), ' — ',
       [e.el ? t('pl.enchEl', { n: e.el }) : '', e.sp ? t('pl.enchSp', { n: e.sp }) : ''].filter(Boolean).join(', '), ' ', h('span', { class: 'tag tag-ok' }, pctTxt(e.gain))))),
     seedBlock(heroes),

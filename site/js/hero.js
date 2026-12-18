@@ -5,6 +5,14 @@ import { QUALITY, skillsToMods, computeStats } from './calc.js';
 export const heroClass = (hero) => D.classById.get(hero.classId);
 export const lineageOf = (cls) => (cls.promotionOf ? D.classByName.get(cls.promotionOf) : cls);
 
+// Parangon (v26.11) : héros niveau 50 promu, niveau Parangon 0-50 ; le 5e emplacement de compétence s'ouvre à Parangon 50.
+export const paragonOf = (hero) => Math.max(0, Math.min(D.maxParagon || 50, Math.round(Number(hero && hero.paragon) || 0)));
+export const maxSkills = (hero) => (paragonOf(hero) >= (D.maxParagon || 50) ? 5 : 4);
+/** Niveau affiché : « 50 · P12 » pour un héros Parangon. */
+export const levelLabel = (hero) => (paragonOf(hero) ? `${hero.level || D.maxLevel} · P${paragonOf(hero)}` : String(hero.level ?? ''));
+/** XP qu'il reste pour atteindre Parangon `to` (50 par défaut) depuis le niveau Parangon actuel. */
+export const paragonXpLeft = (hero, to = D.maxParagon || 50) => (D.paragonXp || []).slice(paragonOf(hero), to).reduce((a, b) => a + b, 0);
+
 /** Objets de compétence (skills.json) d'un héros. */
 export function heroSkillObjects(hero) {
   return hero.skills.map((s) => { const f = findFamily(s.family); return f && f.tiers.get(s.tier) ? { fam: f, skill: f.tiers.get(s.tier) } : null; }).filter(Boolean);

@@ -6,6 +6,7 @@ import { h, clear, icon, fmt, pct } from '../dom.js';
 import { combineModifiers, heroCandidate, explain } from '../tower-calc.js';
 import { teamTarget, runTeam } from '../roster-plan.js';
 import * as store from '../store.js';
+import { levelLabel } from '../hero.js';
 import { rankUpgrades } from '../upgrades.js';
 import { describe as describeUp, pctTxt } from './upgrades.js';
 
@@ -25,7 +26,7 @@ function memberLine(m, el) {
   const elOk = el && (m.classElement === el || (m.gearElements || []).includes(el));
   return h('li', { class: 'team-member' },
     h('div', { class: 'with-ico' }, icon(classIcon(m.cls.name), { size: 40, cls: 'portrait' }),
-      h('span', {}, h('strong', {}, hero.name), ' ', h('span', { class: 'muted small' }, `${m.cls.name} · ${t('ro.level')} ${hero.level}`),
+      h('span', {}, h('strong', {}, hero.name), ' ', h('span', { class: 'muted small' }, `${m.cls.name} · ${t('ro.level')} ${levelLabel(hero)}`),
         el ? h('span', { class: `tag ${elOk ? 'tag-ok' : 'tag-est'}` }, elOk ? t('tm.elemOk', { el: elName(el) }) : t('tm.elemNo', { el: elName(el) })) : null)),
     h('p', { class: 'small muted' }, `HP ${fmt(m.hp)} · ATK ${fmt(m.atk)} · DEF ${fmt(m.def)} · EVA ${pct(m.eva, 0)}${m.crit != null ? ` · CRIT ${pct(m.crit, 0)}` : ''}${m.estimated ? ` (${t('ro.estimated')})` : ''}`));
 }

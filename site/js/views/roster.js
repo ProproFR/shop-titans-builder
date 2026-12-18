@@ -6,7 +6,7 @@ import { t, getLang } from '../i18n.js';
 import { h, clear, combo, select, numberField, icon, fmt, pct, gearTile, statLabel } from '../dom.js';
 import { QUALITY } from '../calc.js';
 import * as store from '../store.js';
-import { heroClass, slotTypes, lineageOf, effectiveStats, optimizerLink, emptyGear, memberParam } from '../hero.js';
+import { heroClass, slotTypes, lineageOf, effectiveStats, optimizerLink, emptyGear, memberParam, levelLabel, maxSkills, paragonXpLeft } from '../hero.js';
 import { advisorPanel, topSkills, heroSkillCtx } from '../advisor.js';
 import { rankUpgrades, heroUpgrades } from '../upgrades.js';
 import { recommendedEnchants } from '../bis-plan.js';
@@ -79,7 +79,7 @@ export function heroCard(hero, actions) {
   return h('article', { class: 'card hero-card' },
     h('div', { class: 'hero-head' },
       icon(classIcon(cls.name), { size: 56, cls: 'portrait' }),
-      h('div', {}, h('h3', {}, hero.name), h('p', { class: 'muted small' }, `${cls.name} · ${t('ro.level')} ${hero.level}`))),
+      h('div', {}, h('h3', {}, hero.name), h('p', { class: 'muted small' }, `${cls.name} · ${t('ro.level')} ${levelLabel(hero)}`))),
     gearRow(hero), skillsRow(hero), statsLine(hero),
     hero.notes ? h('p', { class: 'small notes-txt' }, hero.notes) : null,
     actions || null);
@@ -241,6 +241,23 @@ function renderEditor(root, ctx) {
     clear(holder);
     const cls = D.classById.get(H.classId) || null;
     const form = h('form', { class: 'card', onsubmit: (e) => e.preventDefault() });
+    // Parangon (v26.11) : seulement au niveau 50 ; à Parangon 50, 5e emplacement de compétence.
+    const pgHint = h('p', { class: 'small muted', id: 'hero-paragon-hint' });
+    let redrawSkills = () => {};
+    const skLegend = h('legend', {});
+    const syncParagon = () => {
+      const lv50 = (H.level ?? D.maxLevel) >= D.maxLevel;
+      pgField.input.disabled = !lv50;
+      if (!lv50) H.paragon = 0;
+      const n = maxSkills(H);
+      skLegend.textContent = t('opt.skills', { n });
+      const left = paragonXpLeft(H);
+      pgHint.textContent = !lv50 ? t('pg.needLv50') : n === 5 ? t('pg.unlocked') : t('pg.left', { xp: fmt(Math.round(left / 1e6)), n: (D.maxParagon || 50) - (H.paragon || 0) });
+      if (H.skills.length > n) pgHint.textContent += ' ' + t('pg.tooMany');
+    };
+    const pgField = numberField({ label: t('pg.level'), value: H.paragon || 0, min: 0, max: D.maxParagon || 50, step: 1, id: 'hero-paragon',
+      onChange: (v) => { H.paragon = Math.max(0, Math.min(D.maxParagon || 50, Math.round(v || 0))); syncParagon(); redrawSkills(); } });
+    pgField.append(pgHint);
     form.append(h('div', { class: 'row' },
       (() => { const f = h('div', { class: 'field' }, h('label', { for: 'hero-name' }, t('ro.name')),
         h('input', { type: 'text', id: 'hero-name', value: H.name, maxlength: 60, placeholder: t('ro.namePh'), oninput: (e) => { H.name = e.target.value; } })); return f; })(),
@@ -251,13 +268,14 @@ function renderEditor(root, ctx) {
           H.skills = H.skills.filter((s) => skillFamiliesFor(c).some((f) => f.family === s.family));
           draw();
         } }),
-      numberField({ label: t('opt.level'), value: H.level, min: 1, max: D.maxLevel, step: 1, id: 'hero-level', onChange: (v) => { H.level = v ?? D.maxLevel; } })));
+      numberField({ label: t('opt.level'), value: H.level, min: 1, max: D.maxLevel, step: 1, id: 'hero-level', onChange: (v) => { H.level = v ?? D.maxLevel; syncParagon(); } }),
+      pgField));
     if (!cls) { form.append(h('p', { class: 'muted' }, t('opt.pickClassFirst'))); holder.append(form); return; }
 
     form.append(h('h2', { class: 'with-ico-h' }, icon(classIcon(cls.name), { size: 48 }), cls.name));
 
     // ---- Compétences
-    const skBox = h('fieldset', { class: 'skillbox' }, h('legend', {}, t('opt.skills', { n: 4 })));
+    const skBox = h('fieldset', { class: 'skillbox' }, skLegend);
     const fams = skillFamiliesFor(cls).filter((f) => f.type === 'Hero');
     const byName = skillAliases(fams); // nom de famille OU nom affiché dans le jeu à n'importe quel palier
     const rows = h('div', { class: 'skill-rows' });
@@ -265,7 +283,7 @@ function renderEditor(root, ctx) {
       clear(rows);
       // Remplacement facile : bouton « Remplacer par … » (suggestion du site) + liste de toutes les compétences possibles.
       const role = defaultRole(cls);
-      const rec = topSkills(cls, role, 4, heroSkillCtx(H)).map((r) => r.family);
+      const rec = topSkills(cls, role, maxSkills(H), heroSkillCtx(H)).map((r) => r.family);
       const swaps = new Map(heroUpgrades(H).filter((u) => u.kind === 'skillSwap').map((u) => [u.item, u.to]));
       const replace = (i, name) => {
         const nf = byName.get(String(name).toLowerCase());
@@ -293,16 +311,17 @@ function renderEditor(root, ctx) {
       });
       if (rec.some((r) => !H.skills.some((x) => x.family === r))) rows.append(h('p', { class: 'small muted' }, t('ro.starHint')));
     };
-    drawSkills();
+    drawSkills(); redrawSkills = drawSkills;
     const add = combo({ label: t('opt.addSkill'), options: fams.flatMap((f) => [{ value: f.family, label: skillLabel(f.family, Math.max(...f.tiers.keys())) }, ...[...f.tiers.values()].filter((sk) => sk.name !== f.family).map((sk) => ({ value: sk.name, label: `${f.family} ${['', 'I', 'II', 'III', 'IV'][sk.tier] || ''}` }))]), placeholder: t('opt.skillPh'),
       onPick: (name) => {
         const f = byName.get(String(name).toLowerCase());
-        if (!f || H.skills.length >= 4 || H.skills.some((s) => s.family === f.family)) return;
+        if (!f || H.skills.length >= maxSkills(H) || H.skills.some((s) => s.family === f.family)) return;
         H.skills.push({ family: f.family, tier: Math.max(...f.tiers.keys()) });
         add.input.value = ''; drawSkills();
       } });
     skBox.append(rows, add);
     form.append(skBox);
+    syncParagon();
 
     // ---- Équipement
     const gearBox = h('fieldset', { class: 'gearbox' }, h('legend', {}, t('ro.gear')));

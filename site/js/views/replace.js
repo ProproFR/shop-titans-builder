@@ -4,6 +4,7 @@ import { D, classIcon, elemIcon } from '../data.js';
 import { t } from '../i18n.js';
 import { h, clear, icon, fmt } from '../dom.js';
 import * as store from '../store.js';
+import { levelLabel } from '../hero.js';
 import { rosterPlan } from '../roster-plan.js';
 import { heroMainElement } from './cards.js';
 import { qualityName } from '../i18n-names.js';
@@ -26,7 +27,7 @@ function swapCard(s, i) {
     h('div', { class: 'swap-kicker small' }, h('span', { class: 'upgrade-rank' }, String(i + 1)), ' ', t('rp.swapN')),
     h('div', { class: 'swap-head' },
       h('span', { class: 'with-ico' }, icon(classIcon(x.cls.name), { size: 40, cls: 'portrait' }),
-        h('span', {}, h('strong', {}, x.hero.name), h('span', { class: 'muted small' }, ` ${x.cls.name} · ${t('ro.level')} ${x.hero.level}`))),
+        h('span', {}, h('strong', {}, x.hero.name), h('span', { class: 'muted small' }, ` ${x.cls.name} · ${t('ro.level')} ${levelLabel(x.hero)}`))),
       h('span', { class: 'swap-arrow', 'aria-hidden': 'true' }, '→'),
       h('span', { class: 'with-ico' }, icon(classIcon(r.cls.name), { size: 40, cls: 'portrait' }),
         h('span', {}, h('strong', {}, r.cls.name), ' ', elIco(r.el), h('span', { class: 'muted small' }, ` ${t('rp.recruit')}`)))),
@@ -42,7 +43,7 @@ function heroRow(x, tags, lines) {
   const el = heroMainElement(x.hero);
   return h('li', { class: 'unit-row rp-row' },
     icon(classIcon(x.cls.name), { size: 36, cls: 'portrait' }),
-    h('div', { class: 'unit-id' }, h('a', { href: `#/roster?edit=${x.hero.id}` }, h('strong', {}, x.hero.name)), ' ', elIco(el), h('div', { class: 'muted small' }, `${x.cls.name} · ${t('ro.level')} ${x.hero.level}`)),
+    h('div', { class: 'unit-id' }, h('a', { href: `#/roster?edit=${x.hero.id}` }, h('strong', {}, x.hero.name)), ' ', elIco(el), h('div', { class: 'muted small' }, `${x.cls.name} · ${t('ro.level')} ${levelLabel(x.hero)}`)),
     h('div', { class: 'rp-tags' }, tags),
     h('div', { class: 'small rp-lines' }, lines.map((l) => h('div', {}, l))));
 }

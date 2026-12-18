@@ -4,7 +4,7 @@
 // Calcul indicatif : il compare des améliorations entre elles, il ne prédit pas un combat.
 import { D, findFamily } from './data.js';
 import { QUALITY, PROFILES, scoreItem, newMods, defaultRole } from './calc.js';
-import { heroClass, lineageOf, estimateStats, effectiveStats, heroSkillObjects } from './hero.js';
+import { heroClass, lineageOf, estimateStats, effectiveStats, heroSkillObjects, maxSkills, paragonOf, paragonXpLeft } from './hero.js';
 import { skillsToMods } from './calc.js';
 import { heroCandidate } from './tower-calc.js';
 import { teamTarget, runTeam, weakFlags } from './roster-plan.js';
@@ -15,7 +15,7 @@ import { recommendedEnchants } from './bis-plan.js';
 export const QUALITY_ORDER = ['Normal', 'Superior', 'Flawless', 'Epic', 'Legendary'];
 // Effort relatif (1 = facile, 5 = très coûteux). Monter en Légendaire coûte bien plus que passer en Supérieur.
 const QUALITY_EFFORT = { Superior: 1, Flawless: 2, Epic: 3, Legendary: 5 };
-const EFFORT = { item: 3, skill: 2, element: 1, spirit: 2, skillSwap: 4 };
+const EFFORT = { item: 3, skill: 2, element: 1, spirit: 2, skillSwap: 4, paragon: 5, paragon5: 2 };
 // Estimations pour ce que les stats ne montrent pas (barrière élémentaire, effets d'esprit).
 const ELEM_GAIN_PER_POINT = 0.001; // +0,1 % de valeur par point d'élément ajouté
 const SPIRIT_GAIN = 0.03;          // +3 % pour un esprit sur un objet qui n'en a pas
@@ -151,8 +151,10 @@ export function heroUpgrades(hero) {
       gain: gainOf(hero, role, (h2) => { h2.skills[k].tier = next; }) });
   });
 
-  // 6) Compétence à remplacer : absente des 4 conseillées pour la classe (même tri que le conseiller).
-  const rec = topSkills(cls, role, 4, heroSkillCtx(hero)); // adaptées à l'équipement porté
+  // 6) Compétence à remplacer : absente des 4 (5 à Parangon 50) conseillées pour la classe (même tri que le conseiller).
+  const nSk = maxSkills(hero);
+  const rec = topSkills(cls, role, Math.max(nSk, 5), heroSkillCtx(hero)).slice(0, nSk); // adaptées à l'équipement porté
+  const rec5 = topSkills(cls, role, 5, heroSkillCtx(hero));
   const owned = new Set(hero.skills.map((s) => s.family));
   const missing = rec.filter((r) => !owned.has(r.family));
   const left = missing.slice(); // chaque compétence conseillée ne remplace qu'une seule compétence
@@ -167,6 +169,22 @@ export function heroUpgrades(hero) {
     left.splice(left.findIndex((r) => r.family === best.family), 1);
     add({ kind: 'skillSwap', slot: k, item: s.family, to: best.family, toTier: best.tier, effort: EFFORT.skillSwap, gain: Math.max(best.gain, 0.02), estimate: best.gain < 0.02 });
   });
+
+  // 7) Parangon (v26.11) : à Parangon 50 un 5e emplacement de compétence. Proposé pour un héros promu au niveau 50,
+  // avec la meilleure compétence conseillée qu'il n'a pas encore ; « 5e compétence » si l'emplacement est déjà ouvert mais vide.
+  if (cls.promotionOf && (hero.level || 0) >= D.maxLevel && hero.skills.length < 5) {
+    const ownedNow = new Set(hero.skills.map((s) => s.family));
+    let best = null;
+    for (const r of rec5.filter((x) => !ownedNow.has(x.family))) {
+      const gain = gainOf(hero, role, (h2) => { h2.skills.push({ family: r.family, tier: r.tier }); });
+      if (!best || gain > best.gain) best = { ...r, gain };
+    }
+    if (best) {
+      const open = nSk === 5;
+      add({ kind: 'paragon', slot: hero.skills.length, item: '', to: best.family, toTier: best.tier, five: open, paragon: paragonOf(hero),
+        xpLeft: paragonXpLeft(hero), effort: open ? EFFORT.paragon5 : EFFORT.paragon, gain: Math.max(best.gain, 0.02), estimate: best.gain < 0.02 });
+    }
+  }
 
   // Esquive au-delà du plafond : rien ne la rend utile, on le signale (sans gain chiffré).
   const est = estimateStats(hero);

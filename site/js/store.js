@@ -60,7 +60,11 @@ export function sanitizeHero(o) {
     level: Math.round(numOrNull(o.level, 1, D.maxLevel) ?? D.maxLevel),
     skills: [], gear: [], notes: str(o.notes, MAX_NOTES), updatedAt: numOrNull(o.updatedAt, 0, 8.64e15) ?? Date.now(),
   };
-  for (const s of Array.isArray(o.skills) ? o.skills.slice(0, 4) : []) {
+  // Niveau Parangon (0-50, seulement au niveau 50) : à Parangon 50, un 5e emplacement de compétence.
+  const pg = Math.round(numOrNull(o.paragon, 0, D.maxParagon || 50) || 0);
+  if (pg && hero.level >= D.maxLevel) hero.paragon = pg;
+  const nSkills = hero.paragon >= (D.maxParagon || 50) ? 5 : 4;
+  for (const s of Array.isArray(o.skills) ? o.skills.slice(0, nSkills) : []) {
     const fam = s && findFamily(s.family);
     const tier = Number(s && s.tier);
     if (fam && fam.tiers.has(tier)) hero.skills.push({ family: fam.family, tier });
@@ -158,7 +162,7 @@ export function sanitizeChampion(o) {
   const lvl = Math.round(Number(o.level)), pw = Math.round(Number(o.power));
   const out = { name: o.name, level: lvl >= 1 && lvl <= 99 ? lvl : null, power: pw > 0 && pw < 1e9 ? pw : null, updatedAt: Number(o.updatedAt) || Date.now() };
   // Stats lues sur la fiche du champion (import d'une capture), facultatives.
-  for (const [k, hi] of [['hp', 1e8], ['atk', 1e8], ['def', 1e8], ['eva', 100], ['elem', 1e5], ['rank', 50], ['nextAtk', 1e5], ['nextDef', 1e5], ['nextHp', 1e5]]) {
+  for (const [k, hi] of [['paragon', 50], ['hp', 1e8], ['atk', 1e8], ['def', 1e8], ['eva', 100], ['elem', 1e5], ['rank', 50], ['nextAtk', 1e5], ['nextDef', 1e5], ['nextHp', 1e5]]) {
     const v = Number(o[k]); if (o[k] != null && Number.isFinite(v) && v >= 0 && v <= hi) out[k] = v;
   }
   for (const [k, type] of [['familiar', 'Familiar'], ['aura', 'Aurasong']]) {
@@ -252,7 +256,10 @@ function keepMissing(x, old) {
     if (!g || !o || g.item !== o.item) return g;
     return { ...g, spirit: g.spirit || o.spirit, element: g.element || o.element, since: g.since || o.since };
   });
-  const skills = (x.skills && x.skills.length) ? x.skills : old.skills;
+  let skills = (x.skills && x.skills.length) ? x.skills : old.skills;
+  // 5e compétence (Parangon 50) : la capture n'en lit que 4, on garde celle de la sauvegarde.
+  const extra = (old.skills || []).filter((s) => !skills.some((y) => y.family === s.family));
+  if (skills.length === 4 && (old.skills || []).length === 5 && extra.length === 1) skills = [...skills, extra[0]];
   return { ...old, ...x, id: old.id, gear, skills, notes: x.notes || old.notes, stats: { ...(old.stats || {}), ...(x.stats || {}) } };
 }
 

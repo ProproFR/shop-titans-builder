@@ -310,10 +310,41 @@ def parse_quests(ws):
 
 
 # ---------------------------------------------------------------- hero levels
+# Palier d'objet maximal par niveau de héros (1-50), tel que publié dans le sheet jusqu'à la v26.10.
+# Depuis la v26.11 (Parangon), l'onglet « Hero Levels » va jusqu'au niveau 100 et sa 3e colonne est l'XP :
+# on garde cette table si aucune colonne de paliers n'est trouvée.
+TIER_BY_LEVEL = [1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 5, 5, 6, 6, 6, 7, 7, 7, 8, 8, 8, 9, 9, 10, 10, 11, 11,
+                 11, 12, 12, 13, 13, 14, 14, 15, 15, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16]
+BASE_MAX_LEVEL = 50
+
+
 def parse_hero_levels(ws):
-    rows = grid(ws)
-    return [{"level": int(num(r[0])), "maxTier": int(num(r[2]))}
-            for r in rows[1:] if clean(r[0]) is not None]
+    """Niveaux 1-50 : {level, maxTier, xp}. Niveaux 51-100 (Parangon 1-50) : {level, paragon, xp}.
+    Les colonnes sont reconnues par leur en-tête (« tier », « xp »), sinon par leurs valeurs."""
+    rows = [r for r in grid(ws) if r]
+    head = [str(clean(v) or "").lower() for v in rows[0]] if rows else []
+    body = [r for r in rows[1:] if isinstance(clean(r[0]), (int, float))]
+    ncol = max((len(r) for r in body), default=0)
+    cols = {c: [num(r[c]) if c < len(r) else 0 for r in body] for c in range(1, ncol)}
+    tier_col = next((c for c in cols if c < len(head) and "tier" in head[c]), None)
+    xp_col = next((c for c in cols if c < len(head) and "xp" in head[c]), None)
+    if tier_col is None:  # colonne croissante, valeurs 1-30 : paliers
+        tier_col = next((c for c, v in cols.items() if v and 0 < max(v) <= 30 and all(b >= a for a, b in zip(v, v[1:]))), None)
+    if xp_col is None:   # la colonne aux plus grandes valeurs : XP
+        xp_col = max(cols, key=lambda c: max(cols[c] or [0]), default=None)
+    out = []
+    for i, r in enumerate(body):
+        lvl = int(num(r[0]))
+        xp = int(cols[xp_col][i]) if xp_col is not None and cols[xp_col][i] > 30 else None
+        if lvl <= BASE_MAX_LEVEL:
+            tier = int(cols[tier_col][i]) if tier_col is not None else TIER_BY_LEVEL[lvl - 1]
+            e = {"level": lvl, "maxTier": tier}
+        else:
+            e = {"level": lvl, "paragon": lvl - BASE_MAX_LEVEL}
+        if xp is not None:
+            e["xp"] = xp
+        out.append(e)
+    return out
 
 
 def versions(ws):

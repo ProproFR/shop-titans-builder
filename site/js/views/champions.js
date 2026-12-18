@@ -58,7 +58,7 @@ export function render(root, ctx) {
     const f = (k, lbl, max) => numberField({ label: lbl, id: `ch-${champ.name}-${k}`, value: c[k], min: 0, max, step: 1, onChange: (v) => { if (v == null) delete c[k]; else c[k] = v; } });
     return h('li', { class: 'card unit-card unit-edit' },
       h('div', { class: 'unit-head' }, icon(champIcon(champ.name), { size: 52, cls: 'portrait' }), h('h3', {}, champ.name)),
-      h('div', { class: 'row' }, f('level', t('ch.level'), 99), f('power', t('ch.power')), f('hp', 'HP'), f('atk', 'ATK'), f('def', 'DEF'), f('eva', 'EVA %', 100)),
+      h('div', { class: 'row' }, f('level', t('ch.level'), 99), f('paragon', t('ch.paragon'), 50), f('power', t('ch.power')), f('hp', 'HP'), f('atk', 'ATK'), f('def', 'DEF'), f('eva', 'EVA %', 100)),
       h('p', { class: 'small muted' }, t('ch.editHint')),
       h('div', { class: 'actions' },
         h('button', { type: 'button', class: 'button', onclick: () => { const ok = store.saveChampion(c); editing = null; msg.className = ok ? 'note' : 'error'; msg.textContent = ok ? t('sc.champSaved', { name: champ.name }) : t('ch.saveFail'); draw(); } }, t('ro.save')),

@@ -2,7 +2,7 @@
 import { D, classIcon, champIcon, elemIcon, skillIcon, itemIcon, findFamily, skillLabel } from '../data.js';
 import { t } from '../i18n.js';
 import { h, icon, fmt, pct, statLabel } from '../dom.js';
-import { heroClass, effectiveStats } from '../hero.js';
+import { heroClass, effectiveStats, levelLabel } from '../hero.js';
 import { elementName } from '../i18n-names.js';
 import * as store from '../store.js';
 
@@ -54,7 +54,7 @@ export function heroUnit(view, hero, actions, gearRow) {
     return h('span', { title: skillLabel(s.family, s.tier) }, icon(skillIcon(sk ? sk.name : s.family) || skillIcon(s.family), { size: 30, cls: 'skill-ico', alt: skillLabel(s.family, s.tier) }));
   }));
   return unit(view, {
-    portrait: (sz) => icon(classIcon(cls.name), { size: sz, cls: 'portrait' }), name: hero.name, sub: `${cls.name} · ${t('ro.level')} ${hero.level}`,
+    portrait: (sz) => icon(classIcon(cls.name), { size: sz, cls: 'portrait' }), name: hero.name, sub: `${cls.name} · ${t('ro.level')} ${levelLabel(hero)}`,
     el: heroMainElement(hero), power: hero.stats && hero.stats.power, stats: statsNode(st, !enteredMain),
     extra: h('div', { class: 'unit-extra' }, gearRow(hero, 36), skills), actions });
 }
@@ -68,7 +68,7 @@ export function championUnit(view, champ, owned, actions) {
     owned.nextAtk != null ? h('div', {}, t('ch.nextLine', { atk: fmt(owned.nextAtk), def: fmt(owned.nextDef ?? 0) })) : null) : null;
   return unit(view, {
     portrait: (sz) => icon(champIcon(champ.name), { size: sz, cls: 'portrait' }), name: champ.name,
-    sub: `${champ.group}${owned && owned.level ? ` · ${t('ro.level')} ${owned.level}` : ''}${owned && owned.rank ? ` · ${t('ch.rank')} ${owned.rank}` : ''}`, el: champ.element, power: owned && owned.power,
+    sub: `${champ.group}${owned && owned.level ? ` · ${t('ro.level')} ${owned.level}${owned.paragon ? ` · P${owned.paragon}` : ''}` : ''}${owned && owned.rank ? ` · ${t('ch.rank')} ${owned.rank}` : ''}`, el: champ.element, power: owned && owned.power,
     stats: st ? statsNode(st, false) : h('div', { class: 'small muted' }, t('ch.noStats')), extra, actions });
 }
 

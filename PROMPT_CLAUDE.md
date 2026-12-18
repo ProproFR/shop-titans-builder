@@ -91,6 +91,8 @@ Champs clés :
 12. **Mentions légales et confidentialité** (`#/legal`) : éditeur anonyme (LCEN 6-III-2), hébergeur GitHub, stockage local, services tiers, bouton « Effacer mes données locales » ; contact facultatif (`CONTACT` dans `views/legal.js`). Le tableau Google Sheets de la page Éléments se charge au clic.
 13. **Import par capture** (`#/scan`, bouton aussi dans « Mes héros ») : capture de l'onglet Infos -> classe (icône + innée, palier IV = promue), 4 compétences, 6 objets (candidats filtrés par emplacement), qualité (couleur du contour), élément (force de l'enchantement estimée), niveau et stats lus ; validation puis enregistrement. Esprits et nom du héros non lus. Calibré sur PC (Steam) et iPhone : même panneau (zones en unités panneau), seule la rangée de compétences change (à gauche sur PC, au-dessus sur mobile).
 
+14. **Parangon (v26.11)** : niveau Parangon 0-50 (héros niveau 50 et champions), 5e emplacement de compétence à Parangon 50, XP restante d'après l'onglet « Hero Levels » (niveaux 51-100), suggestion « Parangon » dans le plan d'améliorations. `heroLevels.json` : niveaux 1-50 {level, maxTier, xp}, puis {level, paragon, xp} ; `build_data.py` reconnaît les colonnes par en-tête ou par valeurs, avec une table de paliers de secours.
+
 ## Limites connues
 
 - Stats de classe au niveau 1 seulement ; enchantements/esprits non chiffrés ; le guide est donc pessimiste pour les DPS.

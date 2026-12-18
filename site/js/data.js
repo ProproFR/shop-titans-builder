@@ -28,8 +28,12 @@ function buildIndex() {
     if (it.builtInSpirit && !D.enchantments.some((e) => e.name === it.builtInSpirit)) D.enchantments.push({ name: it.builtInSpirit, type: 'Spirit', builtIn: true });
   }
   D.enchantByName = new Map(D.enchantments.map((e) => [e.name, e]));
-  D.maxTierByLevel = new Map(D.heroLevels.map((l) => [l.level, l.maxTier]));
-  D.maxLevel = Math.max(...D.heroLevels.map((l) => l.level));
+  // Niveaux 1-50 (palier d'objet max) puis, depuis la v26.11, niveaux Parangon 1-50 (XP seulement).
+  const base = D.heroLevels.filter((l) => !l.paragon && l.maxTier > 0 && l.maxTier <= 30);
+  D.maxTierByLevel = new Map(base.map((l) => [l.level, l.maxTier]));
+  D.maxLevel = base.length ? Math.max(...base.map((l) => l.level)) : 50;
+  D.paragonXp = D.heroLevels.filter((l) => l.paragon).sort((a, b) => a.paragon - b.paragon).map((l) => l.xp || 0);
+  D.maxParagon = D.paragonXp.length || 50;
   D.questcapByName = new Map(D.questcaps.areas.map((a) => [a.name.toLowerCase(), a]));
   D.questByLowerName = new Map(D.quests.map((q) => [q.name.toLowerCase(), q]));
   D.maxItemTier = Math.max(...D.items.map((i) => i.tier));
