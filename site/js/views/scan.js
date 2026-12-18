@@ -11,9 +11,9 @@ import { normName } from '../scan/name.js';
 import { learn as learnSpirit } from '../scan/spirit.js';
 import { readChampionSheet } from '../scan/champion.js';
 import { typeName, enchantLabel, spiritLabel, sortSpirits, itemLabel, qualityName } from '../i18n-names.js';
-import { deleteButton, gearRow } from './roster.js';
+import { gearRow } from './roster.js';
 import { viewToggle, heroUnit, unitList } from './cards.js';
-import { nextActionCard } from './upgrades.js';
+import { pageTabs, howTo } from './tabs.js';
 
 /** Héros déjà enregistré portant ce nom (comparaison sans accents ni symboles), ou null. */
 const sameName = (name) => { const n = normName(name); return n ? store.listHeroes().find((x) => normName(x.name) === n) || null : null; };
@@ -505,7 +505,7 @@ export function render(root, ctx) {
 
   const input = h('input', { type: 'file', id: 'scan-file', accept: 'image/*', multiple: true, onchange: () => { handleAll(input.files); input.value = ''; } });
   const drop = h('div', { class: 'drop-zone' },
-    h('label', { for: 'scan-file', class: 'button' }, t('sc.pick')), input,
+    h('label', { for: 'scan-file', class: 'button' }, '📷 ', t('sc.pick')), input,
     h('p', { class: 'small' }, t('sc.drop')));
   drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('over'); });
   drop.addEventListener('dragleave', () => drop.classList.remove('over'));
@@ -517,13 +517,13 @@ export function render(root, ctx) {
   };
   document.addEventListener('paste', onPaste);
 
-  // --- Mes héros (sous la zone d'import)
-  const heroesBox = h('section', { class: 'my-heroes', 'aria-labelledby': 'my-heroes-h' });
+  // --- Mes héros (sous la zone d'import) : cartes cliquables, tri et vue au-dessus.
+  const heroesBox = h('section', { class: 'my-heroes', 'aria-label': t('sc.myHeroes') });
   const backupMsg = h('p', { class: 'small', role: 'status', 'aria-live': 'polite' });
   function drawHeroes() {
     clear(heroesBox);
     const heroes = store.listHeroes().filter((x) => D.classById.has(x.classId));
-    heroesBox.append(h('h2', { id: 'my-heroes-h' }, `${t('sc.myHeroes')} (${heroes.length})`));
+    if (tabs) tabs.replaceWith(tabs = heroTabs(heroes.length));
     if (!heroes.length) { heroesBox.append(h('p', { class: 'muted' }, t('sc.noHeroes'))); }
     else {
       const listBox = h('div', {});
@@ -536,14 +536,10 @@ export function render(root, ctx) {
         const sorted = [...heroes].sort((a, b) => (by === 'name' ? a.name.localeCompare(b.name) : by === 'class' ? cn(a).localeCompare(cn(b)) || a.name.localeCompare(b.name)
           : by === 'recent' ? b.updatedAt - a.updatedAt : ((b.stats || {}).power || 0) - ((a.stats || {}).power || 0)));
         const view = toggle.value();
-        listBox.replaceChildren(unitList(view, sorted.map((hero) => heroUnit(view, hero, [
-          h('a', { class: 'btn-small', href: `#/roster?edit=${hero.id}` }, t('ro.edit')),
-          deleteButton(`${t('ro.delete')} ${hero.name}`, () => { store.deleteHero(hero.id); drawHeroes(); })], gearRow))));
+        listBox.replaceChildren(unitList(view, sorted.map((hero) => heroUnit(view, hero, null, gearRow))));
       };
-      const tip = h('div', {});
-      heroesBox.append(tip, h('div', { class: 'list-tools' }, sortSel, toggle, h('a', { class: 'button', href: '#/teams' }, t('sc.seeTeams'))), listBox);
+      heroesBox.append(h('div', { class: 'list-tools' }, sortSel, toggle, h('p', { class: 'small muted list-hint' }, t('sc.openHint'))), listBox);
       drawList();
-      setTimeout(() => { if (tip.isConnected) tip.replaceChildren(nextActionCard(heroes) || ''); }, 30); // calcul après l'affichage
     }
     const file = h('input', { type: 'file', id: 'imp-json', accept: 'application/json,.json', onchange: async () => {
       const f = file.files[0]; if (!f) return;
@@ -560,11 +556,17 @@ export function render(root, ctx) {
       backupMsg));
   }
 
+  const heroTabs = (n) => pageTabs([
+    { href: '#/scan', label: t('tabs.heroes', { n }), ico: 'heroes', on: true },
+    { href: '#/champions', label: t('tabs.champions', { n: store.listChampions().length }), ico: 'champion' }]);
+  let tabs = heroTabs(store.listHeroes().filter((x) => D.classById.has(x.classId)).length);
   if (ctx && ctx.params && ctx.params.get('sync')) root.append(syncPrompt(ctx.params.get('sync'), () => drawHeroes()));
-  root.append(h('h1', {}, t('sc.title')), h('p', { class: 'lead' }, t('sc.intro')),
-    h('p', { class: 'small' }, t('sc.private'), ' ', t('sc.tips')),
-    h('p', { class: 'note' }, t('sc.estimate')),
+  // Import : un bouton, une ligne ; les explications sont repliées dans « Comment ça marche ? ».
+  const importBox = h('section', { class: 'card import-card', 'aria-label': t('sc.importAria') }, drop,
+    h('div', { class: 'scan-auto small' }, autoBox),
+    howTo(t('sc.howTitle'), h('p', {}, t('sc.intro')), h('p', {}, t('sc.tips'), ' ', t('sc.private')), h('p', {}, t('sc.estimate')), h('p', {}, t('sc.autoHint'))));
+  root.append(h('h1', {}, t('sc.title')), tabs,
     ...(store.storageOk() ? [] : [h('p', { class: 'note', role: 'alert' }, t('ro.noStorage'))]),
-    drop, h("div", { class: "scan-auto small" }, autoBox, h("p", { class: "muted small" }, t("sc.autoHint"))), summary, list, heroesBox);
+    importBox, summary, list, heroesBox);
   drawHeroes();
 }

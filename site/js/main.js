@@ -9,6 +9,7 @@ import './i18n-paragon.js';
 import './i18n-objective.js';
 import './i18n-replace.js';
 import './i18n-collection.js';
+import './i18n-simple.js'; // en dernier : textes raccourcis (surcharge)
 import { t, getLang, setLang, onLangChange } from './i18n.js';
 import { h, clear, icon, creditImages } from './dom.js';
 import * as builds from './views/builds.js';
@@ -28,17 +29,19 @@ import * as upgrades from './views/upgrades.js';
 import * as champions from './views/champions.js';
 import * as replace from './views/replace.js';
 import * as collection from './views/collection.js';
+import * as home from './views/home.js';
 
-// Menu simplifié : deux pages. Les autres outils restent accessibles par lien direct (#/builds, #/tower…)
-// mais n'apparaissent plus dans le menu.
+// Menu : 5 entrées sur une ligne (barre en bas de l'écran sur téléphone). Les autres pages sont des
+// sous-onglets (menu = entrée du menu allumée) ; les anciens outils restent accessibles par lien direct.
 const ROUTES = {
-  scan: { mod: scan, label: 'nav.scan', ico: 'quest' },
-  teams: { mod: teams, label: 'nav.teams', ico: 'heroes' },
-  replace: { mod: replace, label: 'nav.replace', ico: 'tier' },
-  upgrades: { mod: upgrades, label: 'nav.upgrades', ico: 'craft' },
-  champions: { mod: champions, label: 'nav.champions', ico: 'champion' },
-  collection: { mod: collection, label: 'nav.collection', ico: 'craft' },
-  roster: { mod: roster, label: 'nav.roster', ico: 'champion', hidden: true }, // éditeur d'un héros (#/roster?edit=…)
+  home: { mod: home, label: 'nav.home', ico: 'help' },
+  scan: { mod: scan, label: 'nav.heroes', title: 'nav.scan', ico: 'heroes' },
+  teams: { mod: teams, label: 'nav.teams', ico: 'quest' },
+  upgrades: { mod: upgrades, label: 'nav.progress', title: 'nav.upgrades', ico: 'craft' },
+  collection: { mod: collection, label: 'nav.collection', ico: 'antique' },
+  champions: { mod: champions, label: 'nav.champions', ico: 'champion', hidden: true, menu: 'scan' },
+  replace: { mod: replace, label: 'nav.replace', ico: 'tier', hidden: true, menu: 'upgrades' },
+  roster: { mod: roster, label: 'nav.roster', ico: 'champion', hidden: true, menu: 'scan' }, // éditeur d'un héros (#/roster?edit=…)
   builds: { mod: builds, label: 'nav.builds', ico: 'heroes', hidden: true },
   optimizer: { mod: optimizer, label: 'nav.optimizer', ico: 'craft', hidden: true },
   team: { mod: team, label: 'nav.team', ico: 'quest', hidden: true },
@@ -51,13 +54,13 @@ const ROUTES = {
   legal: { mod: legal, label: 'nav.legal', ico: 'help', hidden: true }, // lien dans le pied de page
 };
 const root = document.getElementById('main');
-let current = 'scan';
+let current = 'home';
 
 function parseHash() {
   const raw = location.hash.replace(/^#\/?/, '');
   const [path, query = ''] = raw.split('?');
   const params = new URLSearchParams(query);
-  let p = ROUTES[path] ? path : 'scan';
+  let p = ROUTES[path] ? path : 'home';
   // L'ancienne liste « Mes héros » est maintenant sur la page Importer ; l'éditeur et les liens de partage restent.
   if (p === 'roster' && !params.has('edit') && !params.has('share')) p = 'scan';
   return { path: p, params };
@@ -79,14 +82,9 @@ function makeSetParams(path) {
 function renderNav() {
   const nav = document.getElementById('nav');
   clear(nav);
-  const ul = h('ul', { id: 'nav-list' }, Object.entries(ROUTES).filter(([, r]) => !r.hidden).map(([k, r]) =>
-    h('li', {}, h('a', { href: `#/${k}`, 'aria-current': k === current ? 'page' : null }, icon(uiIcon(r.ico), { size: 28 }), h('span', {}, t(r.label))))));
-  // Mobile : menu repliable (bouton visible sous 760 px, liste toujours visible au-delà).
-  const btn = h('button', { type: 'button', class: 'nav-toggle', 'aria-expanded': 'false', 'aria-controls': 'nav-list',
-    onclick: () => { const open = !ul.classList.contains('open'); ul.classList.toggle('open', open); btn.setAttribute('aria-expanded', String(open)); } },
-  icon(uiIcon(ROUTES[current].ico), { size: 24 }), h('span', {}, `${t('nav.menu')} · ${t(ROUTES[current].label)}`));
-  nav.append(ul); // 6 onglets : toujours visibles, y compris sur téléphone (plus de menu replié)
-  void btn;
+  const on = ROUTES[current].menu || current;
+  nav.append(h('ul', { id: 'nav-list' }, Object.entries(ROUTES).filter(([, r]) => !r.hidden).map(([k, r]) =>
+    h('li', {}, h('a', { href: `#/${k}`, 'aria-current': k === current ? 'page' : k === on ? 'true' : null }, icon(uiIcon(r.ico), { size: 28 }), h('span', {}, t(r.label)))))));
 }
 
 function renderFooter() {
@@ -122,7 +120,7 @@ function render() {
     console.error(e);
     root.append(h('p', { class: 'error', role: 'alert' }, `${t('error.view')} ${e.message}`));
   }
-  document.title = `${t(ROUTES[path].label)} – Shop Titans Builder`;
+  document.title = `${t(ROUTES[path].title || ROUTES[path].label)} – Shop Titans Builder`;
   if (renderedOnce) { root.focus({ preventScroll: true }); window.scrollTo(0, 0); }
   renderedOnce = true;
 }

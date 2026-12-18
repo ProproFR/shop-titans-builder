@@ -131,7 +131,7 @@ export function advisorPanel(cls, o = {}) {
   // Guide STC
   const g = cls.group;
   box.append(h('p', {}, ext(GUIDE_URL, t('adv.guide'))),
-    o.hero ? null : h('figure', { class: 'guide-fig' },
+    o.hero ? '' : h('figure', { class: 'guide-fig' },
       h('a', { href: GUIDE_IMG[g], target: '_blank', rel: 'noopener noreferrer', 'aria-label': t('adv.guideImgOpen', { group: g }) },
         h('img', { class: 'guide-img', src: GUIDE_IMG[g], alt: t('adv.guideImgAlt', { group: g }), loading: 'lazy', decoding: 'async',
           onerror: (e) => { e.target.hidden = true; } })),

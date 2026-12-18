@@ -48,13 +48,13 @@ scripts/build_iconsig.py     site/img -> site/data/iconsig.json (facultatif : mi
 site/js/scan/                lecture de captures : image.js (canvas, image intégrale), layout.js (panneau violet + zones en unités panneau),
                              ocr.js + digits.js (chiffres par modèles, palier IV), match.js (comparaison de miniatures, qualité par couleur), analyze.js
 site/index.html, css/style.css
-site/js/main.js              routeur par hash, navigation (menu repliable < 800 px), pied de page
+site/js/main.js              routeur par hash, menu de 5 entrées (barre fixe en bas sous 760 px), pied de page (choix de langue)
 site/js/data.js              chargement des JSON, index, helpers d'icônes (itemIcon, skillIcon, classIcon…)
 site/js/calc.js              formules, parsing des effets de compétences, provenance (originOf, isAllowed)
 site/js/store.js             localStorage « stb.v1 » : héros, équipes, préférences ; export/import JSON ; liens de partage (base64url)
 site/js/hero.js, advisor.js, roles.js, provenance.js, tower-calc.js, guide-calc.js
 site/js/i18n.js (+ i18n-extra.js, i18n-guide.js, i18n-legal.js, i18n-scan.js)   FR/EN
-site/js/views/  scan (import par capture), builds, roster, optimizer, team, tower, guide, elements, dragon, skills, about, legal (route masquée du menu, lien en pied de page)
+site/js/views/  home (accueil), tabs (sous-onglets, blocs « Comment ça marche ? »), scan (import par capture + Mes héros), builds, roster, optimizer, team, tower, guide, elements, dragon, skills, about, legal (route masquée du menu, lien en pied de page)
 site/css/fonts.css           polices (import Google Fonts par défaut, ou @font-face locaux après self_host_fonts.py)
 site/data/modifiers.json     30 modificateurs de la Tour (table st-central, telle quelle + tags de calcul)
 .github/workflows/update-data.yml   chaque lundi : build_data + scrape_stc_bis + scrape_stc_quests, commit si changement, déploiement Pages
@@ -93,9 +93,10 @@ Champs clés :
 
 14. **Parangon (v26.11)** : niveau Parangon 0-50 (héros niveau 50 et champions), 5e emplacement de compétence à Parangon 50, XP restante d'après l'onglet « Hero Levels » (niveaux 51-100), suggestion « Parangon » dans le plan d'améliorations. `heroLevels.json` : niveaux 1-50 {level, maxTier, xp}, puis {level, paragon, xp} ; `build_data.py` reconnaît les colonnes par en-tête ou par valeurs, avec une table de paliers de secours.
 
-15. **Prochain objectif** (`objective.js`, carte en haut des Équipes et du Plan) : zones de `questcaps.json` dans l'ordre du jeu ; objectif = première zone dont le Facile ne passe pas (marge de survie ≥ 1,2, champion de l'élément de la barrière) ; diagnostic (qui tombe, dégâts manquants, DEF du tank vs seuils) ; améliorations choisies une à une sur ce combat ; « presque à portée » = difficultés non passées des zones ouvertes.
-16. **Import rapide** (page Importer) : captures traitées une par une ; un héros reconnu par son nom est mis à jour sans relecture si la classe est la même, les objets/compétences sont sûrs ou identiques à la sauvegarde, et chaque stat est identique ou lue avec confiance (écart < 40 %). Préférence `scanAuto`.
+15. **Prochain objectif** (`objective.js`, carte « Prochaine quête » de l'Accueil) : zones de `questcaps.json` dans l'ordre du jeu ; objectif = première zone dont le Facile ne passe pas (marge de survie ≥ 1,2, champion de l'élément de la barrière) ; diagnostic (qui tombe, dégâts manquants, DEF du tank vs seuils) ; améliorations choisies une à une sur ce combat ; « presque à portée » = difficultés non passées des zones ouvertes.
+16. **Import rapide** (page Mes héros) : captures traitées une par une ; un héros reconnu par son nom est mis à jour sans relecture si la classe est la même, les objets/compétences sont sûrs ou identiques à la sauvegarde, et chaque stat est identique ou lue avec confiance (écart < 40 %). Préférence `scanAuto`.
 17. **Coût réel** : effort d'un objet = 2 + log2(valeur de l'objet / valeur médiane de l'équipement du héros), +1 coffre/antiquaire, −0,5 si déjà fabriqué ; qualité = base + écart de prix (±1). Valeur en or affichée.
+18. **Site allégé (déc. 2026)** : menu de 5 entrées — Accueil (`#/home` : données à jour ?, « À faire maintenant », « Prochaine quête »), Héros (`#/scan` + sous-onglet Champions), Équipes (vignettes compactes, détail replié ; un élément choisi = vue détaillée), Progresser (`#/upgrades` : sous-onglets Plan / À remplacer / Liste complète), Collection. Règles : une information n'apparaît qu'à un endroit ; explications et méthodes repliées dans « Comment ça marche ? » (`howTo` de `views/tabs.js`) ; cartes de héros/champions cliquables (plus de boutons Modifier/Supprimer, la suppression est dans la fiche) ; textes courts dans `i18n-simple.js` (chargé en dernier, surcharge les anciennes clés).
 
 ## Limites connues
 

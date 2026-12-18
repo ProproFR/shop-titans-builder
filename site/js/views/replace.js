@@ -8,6 +8,8 @@ import { levelLabel } from '../hero.js';
 import { rosterPlan } from '../roster-plan.js';
 import { heroMainElement } from './cards.js';
 import { qualityName } from '../i18n-names.js';
+import { howTo } from './tabs.js';
+import { progressTabs } from './upgrades.js';
 
 const elName = (el) => t('tm.el.' + el);
 const teamName = (k) => (k ? t('rp.team', { el: elName(k) }) : t('rp.general'));
@@ -31,7 +33,6 @@ function swapCard(s, i) {
       h('span', { class: 'swap-arrow', 'aria-hidden': 'true' }, '→'),
       h('span', { class: 'with-ico' }, icon(classIcon(r.cls.name), { size: 40, cls: 'portrait' }),
         h('span', {}, h('strong', {}, r.cls.name), ' ', elIco(r.el), h('span', { class: 'muted small' }, ` ${t('rp.recruit')}`)))),
-    h('p', { class: 'swap-what' }, t('rp.swapWhat', { out: x.hero.name, cls: r.cls.name, el: elName(r.el) })),
     h('p', { class: 'small' }, h('strong', {}, t('rp.gain')), ' ', gainsLine(s.gains)),
     h('p', { class: 'small muted' }, why, r.owned ? ` ${t('rp.alreadyN', { n: r.owned, cls: r.cls.name })}` : ` ${t('rp.newClass')}`),
     h('div', { class: 'actions' },
@@ -52,10 +53,6 @@ function render2(body, plan) {
   clear(body);
   const { target, kit, swaps, info, recruits } = plan;
 
-  body.append(h('p', { class: 'small muted' },
-    target.name ? t('rp.target', { boss: target.name, diff: target.difficulty }) : '', ' ',
-    t('rp.kit', { lvl: kit.level, tier: kit.tier, q: qualityName(kit.quality) })));
-
   // 1. Décision : remplacements choisis par le site.
   const dec = h('section', { class: 'card next-action', 'aria-labelledby': 'rp-dec' }, h('h2', { id: 'rp-dec', class: 'next-kicker' }, t('rp.decTitle')));
   if (swaps.length) dec.append(h('ol', { class: 'swap-list' }, swaps.map(swapCard)), h('p', { class: 'small' }, t('rp.oneAtATime')));
@@ -66,7 +63,7 @@ function render2(body, plan) {
   const outIds = new Set(swaps.map((s) => s.out.hero.id));
   const idle = info.filter((x) => !x.teams.length).sort((a, b) => a.power - b.power);
   const cheap = info.filter((x) => x.teams.length && x.loss < 0.03).sort((a, b) => a.loss - b.loss);
-  const sec2 = h('section', { class: 'card' }, h('h2', {}, t('rp.idleTitle', { n: idle.length })), h('p', { class: 'small muted' }, t('rp.idleHint')));
+  const sec2 = h('details', { class: 'card rp-more' }, h('summary', {}, h('strong', {}, t('rp.idleTitle', { n: idle.length }))), h('p', { class: 'small muted' }, t('rp.idleHint')));
   const rowFor = (x) => {
     const weak = x.weak;
     const tags = [];
@@ -88,7 +85,7 @@ function render2(body, plan) {
 
   // 3. Classes à recruter.
   const useful = recruits.filter((r) => r.gain >= 0.01);
-  const sec3 = h('section', { class: 'card' }, h('h2', {}, t('rp.recTitle')), h('p', { class: 'small muted' }, t('rp.recHint')));
+  const sec3 = h('details', { class: 'card rp-more' }, h('summary', {}, h('strong', {}, t('rp.recTitle'))), h('p', { class: 'small muted' }, t('rp.recHint')));
   const recRow = (r) => h('li', { class: 'unit-row rp-row' },
     icon(classIcon(r.cls.name), { size: 36, cls: 'portrait' }),
     h('div', { class: 'unit-id' }, h('a', { href: `#/builds?c=${r.cls.id}` }, h('strong', {}, r.cls.name)), ' ', elIco(r.el), h('div', { class: 'muted small' }, r.owned ? t('rp.ownedN', { n: r.owned }) : t('rp.ownedNone'))),
@@ -104,20 +101,21 @@ function render2(body, plan) {
   // 4. Piliers : ceux qui font le plus perdre si on les retire.
   const pillars = info.filter((x) => x.loss >= 0.05).sort((a, b) => b.loss - a.loss).slice(0, 6);
   if (pillars.length) {
-    body.append(h('section', { class: 'card' }, h('h2', {}, t('rp.keepTitle')), h('p', { class: 'small muted' }, t('rp.keepHint')),
+    body.append(h('details', { class: 'card rp-more' }, h('summary', {}, h('strong', {}, t('rp.keepTitle'))), h('p', { class: 'small muted' }, t('rp.keepHint')),
       h('ul', { class: 'unit-list' }, pillars.map((x) => heroRow(x, [h('span', { class: 'tag tag-ok' }, t('rp.tagKeep'))],
         [t('rp.keepLine', { name: x.hero.name, list: Object.entries(x.losses).filter(([, l]) => l >= 0.005).sort((a, b) => b[1] - a[1]).map(([k, l]) => `${teamName(k)} ${pc(-l)}`).join(' · ') })])))));
   }
 
-  // 5. Méthode.
-  body.append(h('details', { class: 'card' }, h('summary', {}, t('rp.howTitle')),
-    h('ul', { class: 'small' }, ['rp.how1', 'rp.how2', 'rp.how3', 'rp.how4', 'rp.how5'].map((k) => h('li', {}, t(k))))));
+  // 5. Méthode (repliée), avec la note et le boss de référence.
+  body.append(howTo(t('rp.howTitle'), h('p', {}, t('rp.note')),
+    h('p', {}, target.name ? t('rp.target', { boss: target.name, diff: target.difficulty }) : '', ' ', t('rp.kit', { lvl: kit.level, tier: kit.tier, q: qualityName(kit.quality) })),
+    h('ul', {}, ['rp.how1', 'rp.how2', 'rp.how3', 'rp.how4', 'rp.how5'].map((k) => h('li', {}, t(k))))));
 }
 
 export function render(root, ctx) {
   const size = ctx.params.get('n') === '5' ? 5 : 4;
   const heroes = store.listHeroes().filter((x) => D.classById.has(x.classId));
-  root.append(h('h1', {}, t('rp.title')), h('p', { class: 'lead' }, t('rp.intro')), h('p', { class: 'note' }, t('rp.note')));
+  root.append(h('h1', {}, t('up.title')), progressTabs('replace'), h('p', { class: 'lead' }, t('rp.intro')));
   if (heroes.length < 5) {
     root.append(h('p', {}, t('rp.needHeroes')), h('p', { class: 'actions' }, h('a', { class: 'button', href: '#/scan' }, t('tm.goImport'))));
     return;

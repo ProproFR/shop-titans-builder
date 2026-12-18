@@ -6,8 +6,9 @@ import { h, clear, icon, fmt } from '../dom.js';
 import * as store from '../store.js';
 import { typeName, qualityName } from '../i18n-names.js';
 import { QUALITIES, FULL, CATEGORIES, categoryOf, isUnlocked, isComplete, completionOrder, progress, trackedItems } from '../collection.js';
+import { howTo } from './tabs.js';
 
-const ORDER_SIZE = 15;
+const ORDER_SIZE = 5; // objets affichés d'abord dans « À compléter en premier » (+10 par clic)
 const originTag = (it) => {
   const o = it.origin || 'base';
   return o === 'base' ? null : h('span', { class: 'tag' }, t('col.origin.' + o));
@@ -19,20 +20,21 @@ export function render(root, ctx) {
     q: '',
     withPaid: !!store.getPref('colPaid', false),
   };
-  root.append(h('h1', {}, t('col.title')), h('p', { class: 'lead' }, t('col.intro')), h('p', { class: 'note' }, t('col.how')));
+  root.append(h('h1', {}, t('col.title')), h('p', { class: 'lead' }, t('col.intro')));
 
-  // Réglages
+  // Réglages (repliés)
   const only = h('input', { type: 'checkbox', id: 'col-only', checked: !!store.getPref('colOnlyUnlocked', false), onchange: () => { store.setPref('colOnlyUnlocked', only.checked); } });
   const paid = h('input', { type: 'checkbox', id: 'col-paid', checked: S.withPaid, onchange: () => { S.withPaid = paid.checked; store.setPref('colPaid', paid.checked); drawAll(); } });
-  root.append(h('section', { class: 'card' }, h('h2', {}, t('col.settings')),
+  const settings = h('details', { class: 'card col-settings' }, h('summary', {}, h('strong', {}, t('col.settings'))),
     h('p', {}, h('label', { for: 'col-only', class: 'check' }, only, ' ', t('col.onlyUnlocked'))),
     h('p', { class: 'small muted' }, t('col.onlyUnlockedHint')),
-    h('p', {}, h('label', { for: 'col-paid', class: 'check' }, paid, ' ', t('col.withPaid')))));
+    h('p', {}, h('label', { for: 'col-paid', class: 'check' }, paid, ' ', t('col.withPaid'))));
 
-  const summary = h('section', { class: 'card', 'aria-live': 'polite' });
+  const summary = h('section', { class: 'card col-summary', 'aria-live': 'polite' });
   const order = h('section', { class: 'card next-action', 'aria-labelledby': 'col-order' });
   const track = h('section', { class: 'card', 'aria-labelledby': 'col-track' });
-  root.append(summary, order, track);
+  root.append(summary, order, track, settings, howTo(t('col.howTitle'), h('p', {}, t('col.how')), h('p', {}, t('col.orderHint')), h('p', {}, t('col.trackHint'))));
+  let shown = ORDER_SIZE;
 
   /** Les 5 points de qualité d'un objet, cliquables (comme dans le livre du jeu). */
   function dots(it, onChange) {
@@ -55,7 +57,7 @@ export function render(root, ctx) {
     return wrap;
   }
 
-  function itemRow(it, rank, onChange) {
+  function itemRow(it, rank, onChange, compact = false) {
     const m = store.getCollection()[it.name] || 0;
     const unl = h('input', { type: 'checkbox', checked: isUnlocked(m), 'aria-label': t('col.unlockedAria', { item: it.name }),
       onchange: () => {
@@ -69,40 +71,39 @@ export function render(root, ctx) {
       h('div', { class: 'col-name' }, h('strong', {}, it.name), ' ', originTag(it),
         h('div', { class: 'muted small' }, `T${it.tier} · ${typeName(it.type)}`)),
       dots(it, () => { unl.checked = true; onChange(false); }), // un point coché = objet débloqué
-      h('label', { class: 'check small' }, unl, ' ', t('col.unlocked')),
+      compact ? null : h('label', { class: 'check small' }, unl, ' ', t('col.unlocked')),
       isComplete(m) ? h('span', { class: 'tag tag-ok' }, t('col.complete')) : all);
   }
 
   function drawSummary() {
     clear(summary);
     const p = progress(trackedItems(S.withPaid));
-    summary.append(h('h2', {}, t('col.progress')),
-      h('div', { class: 'col-stats' },
-        h('div', {}, h('strong', {}, `${fmt(p.done)} / ${fmt(p.total)}`), h('div', { class: 'small muted' }, t('col.itemsDone'))),
-        h('div', {}, h('strong', {}, `${fmt(p.dots)} / ${fmt(p.dotsTotal)}`), h('div', { class: 'small muted' }, t('col.dotsDone'))),
-        h('div', {}, h('strong', {}, fmt(p.unlocked)), h('div', { class: 'small muted' }, t('col.unlockedN')))),
-      h('progress', { max: String(p.dotsTotal), value: String(p.dots), 'aria-label': t('col.dotsDone') }));
+    summary.append(h('p', { class: 'col-line' },
+      h('span', {}, h('strong', {}, `${fmt(p.done)} / ${fmt(p.total)}`), ' ', t('col.itemsDone')),
+      h('span', {}, h('strong', {}, `${fmt(p.dots)} / ${fmt(p.dotsTotal)}`), ' ', t('col.dotsDone')),
+      h('span', {}, h('strong', {}, fmt(p.unlocked)), ' ', t('col.unlockedN'))),
+    h('progress', { max: String(p.dotsTotal), value: String(p.dots), 'aria-label': t('col.dotsDone') }));
   }
 
   function drawOrder() {
     clear(order);
-    order.append(h('h2', { id: 'col-order', class: 'next-kicker' }, t('col.orderTitle')), h('p', { class: 'small muted' }, t('col.orderHint')));
+    order.append(h('h2', { id: 'col-order', class: 'next-kicker' }, t('col.orderTitle')));
     const list = completionOrder({ withPaid: S.withPaid });
     if (!list.length) { order.append(h('p', {}, Object.keys(store.getCollection()).length ? t('col.orderDone') : t('col.orderEmpty'))); return; }
     const ol = h('ol', { class: 'col-list' });
-    list.slice(0, ORDER_SIZE).forEach((x, i) => {
-      const li = itemRow(x.it, i + 1, () => { drawSummary(); drawOrder(); drawTrack(); });
+    list.slice(0, shown).forEach((x, i) => {
+      const li = itemRow(x.it, i + 1, () => { drawSummary(); drawOrder(); drawTrack(); }, true);
       li.append(h('div', { class: 'small col-miss' }, t('col.missing', { list: x.missing.map(qualityName).join(', ') })));
       ol.append(li);
     });
     order.append(ol);
-    if (list.length > ORDER_SIZE) order.append(h('p', { class: 'small muted' }, t('col.orderMore', { n: list.length - ORDER_SIZE })));
+    if (list.length > shown) order.append(h('p', { class: 'actions' }, h('button', { type: 'button', class: 'btn-small', onclick: () => { shown += 10; drawOrder(); } }, t('col.showMore', { n: Math.min(10, list.length - shown) }))));
   }
 
   let openTypes = new Set();
   function drawTrack() {
     clear(track);
-    track.append(h('h2', { id: 'col-track' }, t('col.trackTitle')), h('p', { class: 'small muted' }, t('col.trackHint')));
+    track.append(h('h2', { id: 'col-track' }, t('col.trackTitle')));
     track.append(h('div', { class: 'q-group', role: 'group', 'aria-label': t('col.catAria') },
       CATEGORIES.map((c) => h('button', { type: 'button', class: 'q-btn', 'aria-pressed': String(S.cat === c.id), onclick: () => { S.cat = c.id; drawTrack(); } }, t('col.cat.' + c.id)))));
     const search = h('input', { type: 'search', value: S.q, placeholder: t('col.search'), 'aria-label': t('col.search'),

@@ -8,6 +8,7 @@ import { viewToggle, championUnit, unitList } from './cards.js';
 import * as store from '../store.js';
 import { heroWeights } from '../upgrades.js';
 import { fmt } from '../dom.js';
+import { pageTabs } from './tabs.js';
 
 function parseSet(v) {
   const out = [];
@@ -41,7 +42,12 @@ export function render(root, ctx) {
   const msg = h('p', { role: 'status', 'aria-live': 'polite' });
   const body = h('div', {});
   let editing = null;
-  root.append(h('h1', {}, t('ch.title')), h('p', { class: 'lead' }, t('ch.intro2')));
+  const nHeroes = store.listHeroes().filter((x) => D.classById.has(x.classId)).length;
+  const tabs = (n) => pageTabs([
+    { href: '#/scan', label: t('tabs.heroes', { n: nHeroes }), ico: 'heroes' },
+    { href: '#/champions', label: t('tabs.champions', { n }), ico: 'champion', on: true }]);
+  let tabsEl = tabs(store.listChampions().length);
+  root.append(h('h1', {}, t('ch.title')), tabsEl);
 
   // Lien de pré-remplissage : un bouton pour tout enregistrer d'un coup.
   if (ctx.params.has('set')) {
@@ -51,7 +57,7 @@ export function render(root, ctx) {
     root.append(box);
   }
   const toggle = viewToggle(() => draw());
-  root.append(h('div', { class: 'list-tools' }, toggle, h('a', { class: 'button', href: '#/teams' }, t('sc.seeTeams'))), msg, body);
+  root.append(h('div', { class: 'list-tools' }, toggle, h('p', { class: 'small muted list-hint' }, t('ch.openHint'))), msg, body);
 
   function editor(champ, cur) {
     const c = { name: champ.name, level: null, power: null, ...(cur || {}) };
@@ -62,7 +68,9 @@ export function render(root, ctx) {
       h('p', { class: 'small muted' }, t('ch.editHint')),
       h('div', { class: 'actions' },
         h('button', { type: 'button', class: 'button', onclick: () => { const ok = store.saveChampion(c); editing = null; msg.className = ok ? 'note' : 'error'; msg.textContent = ok ? t('sc.champSaved', { name: champ.name }) : t('ch.saveFail'); draw(); } }, t('ro.save')),
-        h('button', { type: 'button', class: 'btn-small', onclick: () => { editing = null; draw(); } }, t('ro.cancel'))));
+        h('button', { type: 'button', class: 'btn-small', onclick: () => { editing = null; draw(); } }, t('ro.cancel')),
+        cur ? h('button', { type: 'button', class: 'btn-small danger', 'aria-label': `${t('ch.remove')} ${champ.name}`,
+          onclick: () => { store.saveChampions(store.listChampions().filter((x) => x.name !== champ.name)); editing = null; draw(); } }, t('ch.remove')) : null));
   }
 
   function draw() {
@@ -70,17 +78,20 @@ export function render(root, ctx) {
     const view = toggle.value();
     const mine = D.champions.filter((c) => owned.has(c.name)).sort((a, b) => (owned.get(b.name).power || 0) - (owned.get(a.name).power || 0));
     const others = D.champions.filter((c) => !owned.has(c.name));
-    body.replaceChildren(powerUpCard(mine.map((c) => ({ c, o: owned.get(c.name) }))), h('h2', {}, `${t('ch.mine')} (${mine.length})`));
+    const nt = tabs(mine.length); tabsEl.replaceWith(nt); tabsEl = nt;
+    body.replaceChildren(powerUpCard(mine.map((c) => ({ c, o: owned.get(c.name) }))));
     if (!mine.length) body.append(h('p', { class: 'muted' }, t('ch.none')));
-    else body.append(unitList(view, mine.map((c) => (editing === c.name ? editor(c, owned.get(c.name)) : championUnit(view, c, owned.get(c.name), [
-      h('button', { type: 'button', class: 'btn-small', onclick: () => { editing = c.name; draw(); } }, t('ro.edit')),
-      h('button', { type: 'button', class: 'btn-small', 'aria-label': `${t('ch.remove')} ${c.name}`, onclick: () => { store.saveChampions(store.listChampions().filter((x) => x.name !== c.name)); draw(); } }, t('ch.remove'))])))));
+    else body.append(unitList(view, mine.map((c) => (editing === c.name ? editor(c, owned.get(c.name))
+      : championUnit(view, c, owned.get(c.name), null, () => { editing = c.name; draw(); })))));
     if (others.length) {
+      const adding = editing && others.find((c) => c.name === editing);
       body.append(h('h2', {}, t('ch.others')), h('p', { class: 'small muted' }, t('ch.othersHint')),
-        editing && others.some((c) => c.name === editing) ? h('ul', { class: 'unit-grid' }, editor(others.find((c) => c.name === editing), null)) : null,
+        adding ? h('ul', { class: 'unit-grid' }, editor(adding, null)) : '',
         h('div', { class: 'chips' }, others.map((c) => h('button', { type: 'button', class: 'chip-add', onclick: () => { editing = c.name; draw(); } }, icon(champIcon(c.name), { size: 28, cls: 'portrait' }), `+ ${c.name}`))));
     }
-    body.append(h('p', { class: 'small' }, t('ch.tipScan'), ' ', h('a', { href: '#/scan' }, t('nav.scan'))));
+    body.append(h('p', { class: 'small muted' }, t('ch.tipScan'), ' ', h('a', { href: '#/scan' }, t('nav.scan'))));
+    const first = editing && body.querySelector('.unit-edit input');
+    if (first) first.focus();
   }
   draw();
 }

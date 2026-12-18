@@ -23,21 +23,20 @@ export async function copyText(text, btn, holder) {
   const inp = holder.querySelector('input'); if (inp) inp.select();
 }
 
-/** Bouton « Supprimer » en deux temps (confirmation sans boîte de dialogue). */
-/** Les 5 améliorations les plus prioritaires de ce héros (même calcul que la page Améliorations prioritaires). */
+/** Les 3 améliorations les plus prioritaires de ce héros (même calcul que la page Plan). */
 function priorityCard(hero) {
   const box = h('section', { class: 'card priority-card' }, h('h2', {}, t('re.title')));
   if (!hero) { box.append(h('p', { class: 'muted' }, t('re.newHero'))); return box; }
   const all = rankUpgrades(store.listHeroes().filter((x) => D.classById.has(x.classId)));
-  const mine = all.map((u, i) => ({ u, r: i + 1 })).filter((x) => x.u.hero.id === hero.id && x.u.kind !== 'evaCap').slice(0, 5);
+  const mine = all.filter((u) => u.hero.id === hero.id && u.kind !== 'evaCap').slice(0, 3);
   if (!mine.length) box.append(h('p', {}, t('re.none')));
-  else box.append(h('ol', { class: 'priority-list' }, mine.map(({ u, r }) => h('li', {},
-    h('strong', {}, describeUpgrade(u)), ' ', h('span', { class: 'tag tag-ok' }, pctTxt(u.gain)), u.estimate ? h('span', { class: 'muted small' }, ` (${t('up.estimate')})`) : null,
-    h('div', { class: 'muted small' }, t('re.rank', { r }))))));
+  else box.append(h('ol', { class: 'priority-list' }, mine.map((u) => h('li', {},
+    describeUpgrade(u), ' ', h('span', { class: 'tag tag-ok' }, pctTxt(u.gain)), u.estimate ? h('span', { class: 'muted small' }, ` (${t('up.estimate')})`) : null))));
   box.append(h('p', { class: 'small' }, h('a', { href: `#/upgrades?h=${hero.id}` }, t('re.all'))));
   return box;
 }
 
+/** Bouton « Supprimer » en deux temps (confirmation sans boîte de dialogue). */
 export function deleteButton(label, onConfirm) {
   const wrap = h('span', { class: 'confirm-wrap' });
   const start = () => {
@@ -397,7 +396,7 @@ function renderEditor(root, ctx) {
       h('textarea', { id: 'hero-notes', rows: 3, maxlength: 2000, oninput: (e) => { H.notes = e.target.value; } }, H.notes)));
 
     const status = h('p', { role: 'status', 'aria-live': 'polite', class: 'small' });
-    const optLink = h('a', { class: 'button secondary', href: '#', onclick: () => { optLink.href = optimizerLink({ ...H }); } }, t('ro.toOptimizer'));
+    const optLink = h('a', { class: 'small', href: '#', onclick: () => { optLink.href = optimizerLink({ ...H }); } }, t('ro.toOptimizer'));
     optLink.href = optimizerLink(H);
     form.append(h('div', { class: 'actions' },
       h('button', { type: 'button', class: 'button', onclick: () => {
@@ -406,11 +405,17 @@ function renderEditor(root, ctx) {
         if (!store.storageOk()) { status.className = 'small error'; status.textContent = t('ro.noStorage'); return; }
         location.hash = '#/roster';
       } }, t('ro.save')),
-      optLink, h('a', { class: 'button secondary', href: '#/roster' }, t('ro.cancel'))), status);
-    holder.append(priorityCard(existing), form, advisorPanel(cls, { showVariants: true, hideCreate: true, hero: H, swaps: existing ? new Map(heroUpgrades(existing).filter((u) => u.kind === 'skillSwap').map((u) => [u.item, u.to])) : null }));
+      h('a', { class: 'btn-small', href: '#/roster' }, t('ro.cancel')),
+      existing ? deleteButton(`${t('ro.delete')} ${existing.name}`, () => { store.deleteHero(existing.id); location.hash = '#/scan'; }) : null, optLink), status);
+    // Conseiller (builds STC, classement des compétences) : replié, les conseils utiles sont déjà sur chaque compétence.
+    const adv = advisorPanel(cls, { showVariants: true, hideCreate: true, hero: H, swaps: existing ? new Map(heroUpgrades(existing).filter((u) => u.kind === 'skillSwap').map((u) => [u.item, u.to])) : null });
+    const advTitle = adv.querySelector('h3');
+    if (advTitle) advTitle.remove();
+    holder.append(priorityCard(existing), form, h('details', { class: 'card advisor advisor-more' }, h('summary', {}, h('strong', {}, t('adv.title'))), ...adv.childNodes));
   };
 
-  root.append(h('h1', {}, existing ? t('ro.editTitle') : t('ro.newTitle')),
+  root.append(h('p', { class: 'small back-link' }, h('a', { href: '#/scan' }, '← ', t('ro.back'))),
+    h('h1', {}, existing ? existing.name : t('ro.newTitle')),
     ...(store.storageOk() ? [] : [h('p', { class: 'note', role: 'alert' }, t('ro.noStorage'))]), holder);
   draw();
 }
