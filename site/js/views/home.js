@@ -1,7 +1,7 @@
 // Vue « Accueil » (#/home) : en un coup d'œil, ce qu'il faut faire maintenant.
 // 1. vos données sont-elles à jour ? 2. la meilleure amélioration ; 3. la prochaine quête à passer.
 import { D } from '../data.js';
-import { t } from '../i18n.js';
+import { t, getLang } from '../i18n.js';
 import { h } from '../dom.js';
 import * as store from '../store.js';
 import { nextActionCard } from './upgrades.js';
@@ -10,6 +10,29 @@ import { progress, trackedItems } from '../collection.js';
 
 const DAY = 864e5;
 const STALE_DAYS = 14; // au-delà, on propose d'importer de nouvelles captures
+
+// Flash Quests de fin de jeu (26.11) : Paragon Dungeon et Nullysium en alternance, un week-end sur deux.
+// Point de départ : premier Paragon Dungeon le samedi 14 novembre 2026 (notes de version 26.11).
+const PD_FIRST = Date.UTC(2026, 10, 14);
+const WEEK = 7 * DAY;
+function flashWeekends(now = Date.now()) {
+  // Samedi du week-end en cours (vendredi → dimanche) ou du prochain.
+  const k = Math.max(0, Math.ceil((now - PD_FIRST - 2 * DAY) / WEEK));
+  const sat = PD_FIRST + k * WEEK;
+  const isPd = (x) => Math.round((x - PD_FIRST) / WEEK) % 2 === 0;
+  const nextPd = isPd(sat) ? sat : sat + WEEK;
+  return { sat, cur: isPd(sat) ? 'pd' : 'nul', nextPd };
+}
+const dayTxt = (ts) => new Date(ts).toLocaleDateString(getLang() === 'fr' ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+
+function weekCard() {
+  const w = flashWeekends();
+  return h('section', { class: 'card week-card' }, h('h2', {}, '📅 ', t('wk.title')),
+    h('ul', { class: 'small' },
+      h('li', {}, t('wk.flash', { date: dayTxt(w.sat), name: t(`wk.${w.cur}`) })),
+      w.cur === 'pd' ? null : h('li', {}, t('wk.nextPd', { date: dayTxt(w.nextPd) }), ' ', h('a', { href: '#/teams?pd=Easy' }, t('wk.prepare')))),
+    h('p', { class: 'small muted' }, t('wk.note')));
+}
 
 const ago = (days) => (days <= 0 ? t('hm.today') : days === 1 ? t('hm.yesterday') : t('hm.daysAgo', { n: days }));
 
@@ -37,5 +60,5 @@ export function render(root) {
   // Les deux cartes sont calculées après l'affichage (une à deux secondes sur téléphone).
   const next = h('div', {}, h('section', { class: 'card next-action' }, h('p', { class: 'muted small' }, t('hm.computing'))));
   setTimeout(() => { if (next.isConnected) next.replaceChildren(nextActionCard(heroes) || ''); }, 30);
-  root.append(status, stale, next, objectiveCard(heroes) || '');
+  root.append(status, stale, next, objectiveCard(heroes) || '', weekCard());
 }

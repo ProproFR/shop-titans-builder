@@ -68,3 +68,37 @@ addMessages('en', {
   'col.title': 'Collection', 'col.intro': 'Tick the qualities donated in the collection book: the site tells you what to complete first.',
   'col.howTitle': 'How does it work?', 'col.showMore': 'Show {n} more',
 });
+
+// Ajouts d'après la recherche (déc. 2026) : Paragon Dungeon, Flash Quests de la semaine, couverture du roster.
+addMessages('fr', {
+  'pd.label': 'Flash Quest Paragon Dungeon', 'pd.none': 'Aucune', 'pd.opt': '{d} (barrière {el})',
+  'pd.title': 'Paragon Dungeon — {d}', 'pd.team': 'Groupe conseillé (malus appliqués)',
+  'pd.barrier': 'Barrière {el} :', 'pd.breakers': '{n} briseur(s) dans le groupe, il en faut {need}.',
+  'pd.malus': 'Malus de la quête appliqués au calcul : −50 % de critique et −90 % d\'esquive pour vos héros (−20 % d\'esquive en plus en Extrême).',
+  'pd.tank': 'Le boss frappe en zone ou avec des critiques garantis (×2,5) : prenez un tank solide qui encaisse les critiques, et des héros équilibrés plutôt que fragiles.',
+  'pd.bjorn': 'Avec Bjorn, il faut un briseur de barrière de plus.',
+  'pd.guide': 'Guide du Paragon Dungeon (ST Central)',
+  'wk.title': 'Cette semaine', 'wk.pd': 'Paragon Dungeon (Paragon Dust)', 'wk.nul': 'Nullysium (Transcendence Seals)',
+  'wk.flash': 'Flash Quest du week-end du {date} : {name}.', 'wk.nextPd': 'Prochain Paragon Dungeon : week-end du {date}.', 'wk.prepare': 'Préparer le groupe',
+  'wk.note': 'Calendrier estimé (une semaine sur deux depuis la 26.11, à partir du Merchant Level 75) : le jeu fait foi.',
+  'cv.title': 'Couverture de vos héros par élément', 'cv.el': 'Élément', 'cv.rule': '3 héros, 2 types', 'cv.short': 'à renforcer',
+  'cv.weak': 'À renforcer en priorité : {list}. Ces éléments ont moins de 3 héros, ou un seul type de héros.',
+  'cv.allOk': 'Chaque élément a au moins 3 héros sur 2 types : bonne base pour la Tour et ses modificateurs.',
+  'cv.hint': 'Règle de la communauté : au moins 3 héros par élément, répartis sur au moins 2 types (Fighter, Rogue, Spellcaster), pour s\'adapter aux modificateurs. Élément d\'un héros = celui de la plupart de ses objets.',
+});
+addMessages('en', {
+  'pd.label': 'Paragon Dungeon flash quest', 'pd.none': 'None', 'pd.opt': '{d} ({el} barrier)',
+  'pd.title': 'Paragon Dungeon — {d}', 'pd.team': 'Suggested group (penalties applied)',
+  'pd.barrier': '{el} barrier:', 'pd.breakers': '{n} breaker(s) in the group, {need} needed.',
+  'pd.malus': 'Quest penalties applied: −50% crit chance and −90% evasion for your heroes (another −20% evasion on Extreme).',
+  'pd.tank': 'The boss hits in area or with guaranteed crits (×2.5): bring a sturdy tank that soaks crits, and balanced heroes rather than glass cannons.',
+  'pd.bjorn': 'With Bjorn, one more barrier breaker is needed.',
+  'pd.guide': 'Paragon Dungeon guide (ST Central)',
+  'wk.title': 'This week', 'wk.pd': 'Paragon Dungeon (Paragon Dust)', 'wk.nul': 'Nullysium (Transcendence Seals)',
+  'wk.flash': 'Flash quest for the weekend of {date}: {name}.', 'wk.nextPd': 'Next Paragon Dungeon: weekend of {date}.', 'wk.prepare': 'Prepare the group',
+  'wk.note': 'Estimated schedule (every other week since 26.11, from Merchant Level 75): the game is the reference.',
+  'cv.title': 'Hero coverage by element', 'cv.el': 'Element', 'cv.rule': '3 heroes, 2 types', 'cv.short': 'to strengthen',
+  'cv.weak': 'Strengthen first: {list}. These elements have fewer than 3 heroes, or a single hero type.',
+  'cv.allOk': 'Every element has at least 3 heroes across 2 types: a good base for the Tower and its modifiers.',
+  'cv.hint': 'Community rule: at least 3 heroes per element, across at least 2 types (Fighter, Rogue, Spellcaster), to adapt to modifiers. A hero\'s element = that of most of their items.',
+});

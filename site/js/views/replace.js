@@ -49,6 +49,35 @@ function heroRow(x, tags, lines) {
     h('div', { class: 'small rp-lines' }, lines.map((l) => h('div', {}, l))));
 }
 
+const GROUPS = ['Fighter', 'Rogue', 'Spellcaster'];
+const ELS = ['Fire', 'Water', 'Air', 'Earth', 'Light', 'Dark'];
+
+/**
+ * Couverture du roster (règle de la communauté : au moins 3 héros par élément, sur au moins 2 types
+ * — Fighter, Rogue, Spellcaster — pour faire face aux modificateurs de la Tour). Élément = élément principal.
+ */
+function coverageCard(heroes) {
+  const n = Object.fromEntries(ELS.map((el) => [el, Object.fromEntries(GROUPS.map((g) => [g, 0]))]));
+  for (const x of heroes) {
+    const el = heroMainElement(x); const cls = D.classById.get(x.classId);
+    if (n[el] && cls && n[el][cls.group] != null) n[el][cls.group]++;
+  }
+  const weak = [];
+  const rows = ELS.map((el) => {
+    const tot = GROUPS.reduce((a, g) => a + n[el][g], 0);
+    const kinds = GROUPS.filter((g) => n[el][g] > 0).length;
+    const ok = tot >= 3 && kinds >= 2;
+    if (!ok) weak.push(elName(el));
+    return h('tr', { class: ok ? '' : 'cv-weak' }, h('th', { scope: 'row' }, h('span', { class: 'with-ico' }, elIco(el, 18), elName(el))),
+      ...GROUPS.map((g) => h('td', {}, String(n[el][g]))), h('td', {}, ok ? '✓' : h('strong', { class: 'warn' }, t('cv.short'))));
+  });
+  return h('section', { class: 'card' }, h('h2', {}, t('cv.title')),
+    h('p', { class: 'small' }, weak.length ? t('cv.weak', { list: weak.join(', ') }) : t('cv.allOk')),
+    h('div', { class: 'table-wrap' }, h('table', { class: 'compact cv-table' },
+      h('thead', {}, h('tr', {}, h('th', {}, t('cv.el')), ...GROUPS.map((g) => h('th', {}, g)), h('th', {}, t('cv.rule')))), h('tbody', {}, rows))),
+    h('p', { class: 'small muted' }, t('cv.hint')));
+}
+
 function render2(body, plan) {
   clear(body);
   const { target, kit, swaps, info, recruits } = plan;
@@ -57,7 +86,7 @@ function render2(body, plan) {
   const dec = h('section', { class: 'card next-action', 'aria-labelledby': 'rp-dec' }, h('h2', { id: 'rp-dec', class: 'next-kicker' }, t('rp.decTitle')));
   if (swaps.length) dec.append(h('ol', { class: 'swap-list' }, swaps.map(swapCard)), h('p', { class: 'small' }, t('rp.oneAtATime')));
   else dec.append(h('p', {}, t('rp.noSwap')), h('p', { class: 'actions' }, h('a', { class: 'button', href: '#/upgrades' }, t('rp.goUpgrades'))));
-  body.append(dec);
+  body.append(dec, coverageCard(store.listHeroes().filter((x) => D.classById.has(x.classId))));
 
   // 2. Héros remplaçables : dans aucun groupe, ou remplacés presque sans perte.
   const outIds = new Set(swaps.map((s) => s.out.hero.id));

@@ -2,7 +2,7 @@
 // (barrière des boss) + meilleur groupe général. Les héros sont désignés par leur nom (pas seulement leur classe).
 import { D, champIcon, classIcon, elemIcon } from '../data.js';
 import { t } from '../i18n.js';
-import { h, clear, icon, fmt, pct } from '../dom.js';
+import { h, clear, icon, fmt, pct, select } from '../dom.js';
 import { combineModifiers, heroCandidate, explain } from '../tower-calc.js';
 import { teamTarget, runTeam } from '../roster-plan.js';
 import * as store from '../store.js';
@@ -12,6 +12,10 @@ import { describe as describeUp, pctTxt } from './upgrades.js';
 import { howTo } from './tabs.js';
 
 const ELEMS = ['Fire', 'Water', 'Air', 'Earth', 'Light', 'Dark'];
+// Flash Quest « Paragon Dungeon » (26.11, ST Central) : barrière selon la difficulté, −50 % de critique,
+// −90 % d'esquive, coups critiques garantis du boss ; il faut 2 héros pour briser la barrière.
+const PD = { Easy: 'Light', Medium: 'Fire', Hard: 'Air', Extreme: 'Earth' };
+const PD_URL = 'https://st-central.net/paragon-dungeon-guide/';
 const elName = (el) => t('tm.el.' + el);
 // Les groupes sont comparés face à un vrai boss de quête adapté à vos héros (roster-plan.js : teamTarget) :
 // ça sert à comparer des groupes entre eux, pas à prédire un combat précis.
@@ -92,7 +96,8 @@ export function render(root, ctx) {
 
   // Réglages en une carte : taille du groupe, élément du boss, quête extrême, héros indisponibles.
   const busy = new Set(store.getPref('busyHeroes', []));
-  const Q = { el: ctx.params.get('q') || '', extreme: store.getPref('questExtreme', false) };
+  const Q = { el: ctx.params.get('q') || '', extreme: store.getPref('questExtreme', false), pd: ctx.params.get('pd') || '' };
+  if (!PD[Q.pd]) Q.pd = '';
   const elBtns = h('div', { class: 'q-group', role: 'group', 'aria-label': t('tm.questEl') }, ['', ...ELEMS].map((el) => h('button', { type: 'button', class: 'q-btn', 'aria-pressed': String(Q.el === el),
     onclick: () => { Q.el = el; draw(); elBtns.querySelectorAll('.q-btn').forEach((b, i) => b.setAttribute('aria-pressed', String(['', ...ELEMS][i] === el))); } },
     el ? h('span', { class: 'with-ico' }, icon(elemIcon(el), { size: 20 }), elName(el)) : t('tm.questAll'))));
@@ -101,6 +106,9 @@ export function render(root, ctx) {
     h('div', { class: 'q-group', role: 'group', 'aria-label': t('el.sizeAria') },
       [4, 5].map((n) => h('button', { type: 'button', class: 'q-btn', 'aria-pressed': String(size === n), onclick: () => { location.hash = n === 5 ? '#/teams?n=5' : '#/teams'; } }, t('el.size', { n })))),
     elBtns,
+    h('div', { class: 'tools-row' },
+      select({ label: t('pd.label'), id: 'pd-sel', value: Q.pd, options: [{ value: '', label: t('pd.none') }, ...Object.keys(PD).map((d) => ({ value: d, label: t('pd.opt', { d: t(`obj.diff.${d}`), el: elName(PD[d]) }) }))],
+        onChange: (v) => { Q.pd = v; draw(); } })),
     h('div', { class: 'tools-row' },
       h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: Q.extreme, onchange: (e) => { Q.extreme = e.target.checked; store.setPref('questExtreme', Q.extreme); draw(); } }), ' ', t('tm.extreme')),
       h('details', {}, busySum, h('p', { class: 'small muted' }, t('tm.busyHint')),
@@ -116,9 +124,25 @@ export function render(root, ctx) {
   const draw = () => {
     clear(body);
     const avail = heroes.filter((x) => !busy.has(x.id));
-    const cands = avail.map(heroCandidate).map((c) => (Q.extreme ? { ...c, eva: Math.max(0, (c.eva || 0) - 0.2) } : c));
+    const pdEl = PD[Q.pd] || '';
+    const cands = avail.map(heroCandidate)
+      .map((c) => (pdEl ? { ...c, eva: (c.eva || 0) * 0.1, crit: (c.crit || 0) * 0.5 } : c))
+      .map((c) => (Q.extreme || Q.pd === 'Extreme' ? { ...c, eva: Math.max(0, (c.eva || 0) - 0.2) } : c));
     const run = (el) => runTeam(cands, heroes, size, el, target.mob);
     // Quête précise : le détail de chaque membre (stats, élément).
+    if (pdEl) {
+      const res = run(pdEl);
+      const breakers = res ? res.members.filter((m) => (m.kind === 'champion' ? m.classElement === pdEl : m.classElement === pdEl || (m.gearElements || []).includes(pdEl))).length : 0;
+      const hasBjorn = res && res.members.some((m) => m.label === 'Bjorn');
+      const need = hasBjorn ? 3 : 2;
+      body.append(h('section', { class: `card next-action` }, h('div', { class: 'next-kicker' }, t('pd.title', { d: t(`obj.diff.${Q.pd}`) })),
+        h('ul', { class: 'small' },
+          h('li', {}, t('pd.barrier', { el: elName(pdEl) }), ' ', h('strong', { class: breakers >= need ? 'ok' : 'warn' }, t('pd.breakers', { n: breakers, need }))),
+          h('li', {}, t('pd.malus')), h('li', {}, t('pd.tank')), hasBjorn ? h('li', {}, t('pd.bjorn')) : null),
+        h('p', { class: 'small' }, h('a', { href: PD_URL, target: '_blank', rel: 'noopener noreferrer' }, t('pd.guide')))),
+      teamCard(t('pd.team'), elemIcon(pdEl), res, size, pdEl));
+      return;
+    }
     if (Q.el) { body.append(teamCard(t('tm.questFor', { el: elName(Q.el) }), elemIcon(Q.el), run(Q.el), size, Q.el)); return; }
     body.append(lineupCard(t('tm.general'), null, run(''), size, null));
     // Groupes d'élément, puis repérage des 2 plus faibles (marge de survie la plus basse).
