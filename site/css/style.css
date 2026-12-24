@@ -585,3 +585,7 @@ details.howto[open] { background: var(--surface); border: 2px solid var(--border
 @media (prefers-color-scheme: dark) { .btn-small, a.btn-small { color: var(--text); } }
 .cv-table td { text-align: center; } .cv-weak th, .cv-weak td { background: var(--warn-bg); }
 .week-card h2 { font-size: 1.15rem; margin: 2px 0 4px; } .week-card ul { margin: 4px 0; padding-left: 20px; }
+
+/* Import depuis le dossier de captures (PC) */
+.folder-info { margin: 0 0 4px; }
+.folder-info .btn-link { font-size: inherit; padding: 2px 4px; min-height: 24px; }

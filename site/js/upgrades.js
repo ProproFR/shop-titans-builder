@@ -8,6 +8,7 @@ import { heroClass, lineageOf, estimateStats, effectiveStats, heroSkillObjects, 
 import { skillsToMods } from './calc.js';
 import { heroCandidate } from './tower-calc.js';
 import { teamTarget, runTeam, weakFlags } from './roster-plan.js';
+import { questGroup } from './objective.js';
 import { canSuggest, bestQuality } from './collection.js';
 import { topSkills, heroSkillCtx } from './advisor.js';
 import { recommendedEnchants } from './bis-plan.js';
@@ -240,23 +241,29 @@ export function rankUpgrades(heroes) {
   for (const hero of heroes) {
     const wgt = weights.get(hero.id) || IDLE_WEIGHT;
     const replace = weights.replace.has(hero.id);
+    const quest = weights.quest.has(hero.id);
     const fresh = hero.gear.some((g) => daysSince(g.since) < HERO_RECENT_DAYS);
     for (const u of heroUpgrades(hero)) {
       let p = (u.gain * 100 * wgt) / u.effort;
       if (u.recent != null) p *= RECENT_FACTOR; // même emplacement : ne pas payer deux fois
       else if (fresh) p *= HERO_RECENT_FACTOR;  // même héros : passer d'abord aux autres
-      all.push({ ...u, weight: wgt, replace, priority: p });
+      all.push({ ...u, weight: wgt, replace, quest, priority: p });
     }
   }
   return all.sort((a, b) => (a.replace - b.replace) || b.priority - a.priority || b.gain - a.gain);
 }
 
 /** Importance des héros pour le plan (améliorations, graines) : heroWeights, et poids très bas pour les héros à remplacer (weights.replace). */
+// Héros du groupe de la prochaine quête : comptés comme un héros d'équipe d'élément (jamais « à remplacer »).
+export const QUEST_WEIGHT = 1.3;
 export function planWeights(heroes, size = 4) {
   const weights = heroWeights(heroes, size);
   const flags = weakFlags(heroes);
+  const quest = questGroup(heroes).ids;
   weights.replace = new Set();
+  weights.quest = quest;
   for (const hero of heroes) {
+    if (quest.has(hero.id)) { weights.set(hero.id, Math.max(weights.get(hero.id) || IDLE_WEIGHT, QUEST_WEIGHT)); continue; }
     if ((weights.get(hero.id) || IDLE_WEIGHT) <= IDLE_WEIGHT && (flags.get(hero.id) || {}).weak) { weights.set(hero.id, REPLACE_WEIGHT); weights.replace.add(hero.id); }
   }
   return weights;

@@ -49,8 +49,33 @@ const score = (ev) => Math.min(ev.ratio, SAFE) * 1e6 + Math.min(ev.dps, 1e6) / 1
  * @returns {null | {level, prev, newArea, near:[{level, ratio}], res, diag, steps:[{u, ratio}], reached:boolean, done:boolean}}
  *  done = tous les niveaux connus sont passés.
  */
+// Mémoire du dernier calcul : l'accueil, le plan et la page « À remplacer » le demandent tous les trois.
+const memo = { key: '', out: null };
+const sigOf = (heroes, size) => JSON.stringify([size, listChampions(), heroes.map((x) => [x.id, x.classId, x.level, x.paragon || 0, x.stats, x.gear, x.skills, x.seeds || null])]);
+
 export function nextObjective(heroes, size = 4) {
   if (!heroes.length) return null;
+  const key = sigOf(heroes, size);
+  if (memo.key === key) return memo.out;
+  const out = computeObjective(heroes, size);
+  memo.key = key; memo.out = out;
+  return out;
+}
+
+/**
+ * Héros du groupe de la prochaine quête : le plan les compte comme des héros d'équipe et la page
+ * « À remplacer » ne les propose jamais (on ne remplace pas un héros qu'on vient de vous faire améliorer).
+ * @returns {{ids: Set<string>, names: string[], label: string}}
+ */
+export function questGroup(heroes) {
+  try {
+    const o = nextObjective(heroes, 4);
+    const ms = o && o.res ? o.res.members.filter((m) => m.hero && !m.recruit) : [];
+    return { ids: new Set(ms.map((m) => m.hero.id)), names: ms.map((m) => m.hero.name), level: o && o.level ? o.level : null };
+  } catch (e) { console.error(e); return { ids: new Set(), names: [], level: null }; }
+}
+
+function computeObjective(heroes, size) {
   const levels = bossLevels();
   if (!levels.length) return null;
   const cands = heroes.map(heroCandidate);

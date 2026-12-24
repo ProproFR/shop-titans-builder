@@ -1,6 +1,6 @@
 // Vue « Importer une capture » (#/scan) : lecture automatique de la fiche d'un héros, validation, enregistrement.
 import { D, itemIcon, skillIcon, classIcon, champIcon, findFamily, applyBuiltIns, skillLabel } from '../data.js';
-import { t } from '../i18n.js';
+import { t, getLang } from '../i18n.js';
 import { h, clear, icon, combo, select, numberField, gearTile } from '../dom.js';
 import { classMatches, QUALITY } from '../calc.js';
 import { emptyGear, slotTypes, estimateStats } from '../hero.js';
@@ -10,6 +10,7 @@ import { analyze, rerankGear } from '../scan/analyze.js';
 import { normName } from '../scan/name.js';
 import { learn as learnSpirit } from '../scan/spirit.js';
 import { readChampionSheet } from '../scan/champion.js';
+import { canPickFolder, canInputFolder, savedFolder, pickFolder, canRead, folderImages, newCaptures } from '../scan/folder.js';
 import { typeName, enchantLabel, spiritLabel, sortSpirits, itemLabel, qualityName } from '../i18n-names.js';
 import { gearRow } from './roster.js';
 import { viewToggle, heroUnit, unitList } from './cards.js';
@@ -459,6 +460,71 @@ function renderCard(card, img, res, fileName, onSaved, opts = {}) {
   return d.existing || d.match ? 'check' : 'new';
 }
 
+const whenTxt = (ts) => new Date(ts).toLocaleString(getLang() === 'fr' ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+
+/** Date de vos données : dernier héros importé sur cet appareil, ou date du fichier tenu par Claude. */
+function dataDate() {
+  const perso = Date.parse(store.getPref('persoAt', '')) || 0;
+  return Math.max(perso, ...store.listHeroes().map((x) => (x.updatedAt > 1e12 ? x.updatedAt : 0)));
+}
+
+/**
+ * « Nouvelles captures du dossier » (PC) : relit votre dossier de captures et n'importe que les images arrivées
+ * depuis la dernière fois. Chrome et Edge gardent le dossier en mémoire ; ailleurs, on le choisit à chaque fois.
+ * @returns {{button: Element, info: Element}|null} null sur téléphone ou navigateur sans choix de dossier.
+ */
+function folderImport(handleAll) {
+  const pick = canPickFolder();
+  if (!pick && (!canInputFolder() || matchMedia('(pointer: coarse)').matches)) return null;
+  const msg = h('span', { role: 'status', 'aria-live': 'polite' });
+  const info = h('p', { class: 'small muted folder-info' });
+  const since = () => { const v = +store.getPref('capSince', 0); return v > 0 ? v : dataDate(); };
+  const run = (files, name) => {
+    const s0 = since();
+    const r = newCaptures(files, s0);
+    store.setPref('capSince', Math.max(r.newest, s0) || Date.now());
+    if (name) store.setPref('capFolder', name);
+    if (!r.files.length) msg.textContent = s0 ? t('sc.dirNone', { date: whenTxt(s0) }) : t('sc.dirEmpty');
+    else {
+      msg.textContent = r.found > r.files.length ? t('sc.dirMany', { n: r.files.length, all: r.found }) : t('sc.dirFound', { n: r.files.length });
+      handleAll(r.files);
+    }
+    drawInfo();
+  };
+  const change = h('button', { type: 'button', class: 'btn-link', onclick: () => choose(true) }, t('sc.dirChange'));
+  async function drawInfo() {
+    const hd = pick ? await savedFolder() : null;
+    const name = hd ? hd.name : store.getPref('capFolder', '');
+    const last = +store.getPref('capSince', 0);
+    info.replaceChildren(...(name ? [t('sc.dirInfo', { name }), last ? ` · ${t('sc.dirLast', { date: whenTxt(last) })}` : '', pick ? ' · ' : '', pick ? change : ''] : [t('sc.dirFirst')]),
+      msg.textContent ? h('br', {}) : '', msg);
+  }
+  // Chrome, Edge : dossier mémorisé, autorisation redemandée au clic si besoin.
+  async function choose(fresh) {
+    try {
+      let hd = fresh ? null : await savedFolder();
+      if (hd && !(await canRead(hd))) hd = null;
+      if (!hd) { hd = await pickFolder(); if (!hd) return; if (fresh) store.setPref('capSince', 0); }
+      msg.textContent = t('sc.dirReading'); drawInfo();
+      run(await folderImages(hd), hd.name);
+    } catch (e) { console.error(e); msg.textContent = t('sc.dirFail'); drawInfo(); }
+  }
+  let button;
+  if (pick) button = h('button', { type: 'button', class: 'button secondary', onclick: () => choose(false) }, '📂 ', t('sc.dirBtn'));
+  else {
+    // Autres navigateurs : choisir le dossier à chaque fois ; seules les nouvelles images sont lues.
+    const input = h('input', { type: 'file', id: 'scan-dir', webkitdirectory: true, multiple: true, onchange: () => {
+      const files = [...input.files];
+      const name = ((files[0] && files[0].webkitRelativePath) || '').split('/')[0];
+      input.value = '';
+      run(files, name);
+    } });
+    button = h('span', {}, h('label', { for: 'scan-dir', class: 'button secondary' }, '📂 ', t('sc.dirBtn')), input);
+  }
+  drawInfo();
+  return { button, info };
+}
+
 export function render(root, ctx) {
   const list = h('div', { class: 'scan-list' });
   // Import rapide (par défaut) : héros déjà enregistrés et lus avec certitude -> mis à jour sans relecture.
@@ -504,8 +570,10 @@ export function render(root, ctx) {
   const autoBox = h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: auto, onchange: (e) => { auto = e.target.checked; store.setPref('scanAuto', auto); } }), ' ', t('sc.autoLabel'));
 
   const input = h('input', { type: 'file', id: 'scan-file', accept: 'image/*', multiple: true, onchange: () => { handleAll(input.files); input.value = ''; } });
+  const folder = folderImport(handleAll);
   const drop = h('div', { class: 'drop-zone' },
     h('label', { for: 'scan-file', class: 'button' }, '📷 ', t('sc.pick')), input,
+    folder ? folder.button : '',
     h('p', { class: 'small' }, t('sc.drop')));
   drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('over'); });
   drop.addEventListener('dragleave', () => drop.classList.remove('over'));
@@ -563,8 +631,10 @@ export function render(root, ctx) {
   if (ctx && ctx.params && ctx.params.get('sync')) root.append(syncPrompt(ctx.params.get('sync'), () => drawHeroes()));
   // Import : un bouton, une ligne ; les explications sont repliées dans « Comment ça marche ? ».
   const importBox = h('section', { class: 'card import-card', 'aria-label': t('sc.importAria') }, drop,
+    folder ? folder.info : '',
     h('div', { class: 'scan-auto small' }, autoBox),
-    howTo(t('sc.howTitle'), h('p', {}, t('sc.intro')), h('p', {}, t('sc.tips'), ' ', t('sc.private')), h('p', {}, t('sc.estimate')), h('p', {}, t('sc.autoHint'))));
+    howTo(t('sc.howTitle'), h('p', {}, t('sc.intro')), h('p', {}, h('strong', {}, t('sc.fastTitle')), ' ', t('sc.fastTip')),
+      h('p', {}, t('sc.tips'), ' ', t('sc.private')), h('p', {}, t('sc.estimate')), h('p', {}, t('sc.autoHint')), h('p', {}, t('sc.noExport'))));
   root.append(h('h1', {}, t('sc.title')), tabs,
     ...(store.storageOk() ? [] : [h('p', { class: 'note', role: 'alert' }, t('ro.noStorage'))]),
     importBox, summary, list, heroesBox);

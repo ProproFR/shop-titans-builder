@@ -10,6 +10,8 @@ import { heroMainElement } from './cards.js';
 import { qualityName } from '../i18n-names.js';
 import { howTo } from './tabs.js';
 import { progressTabs } from './upgrades.js';
+import { questGroup } from '../objective.js';
+import { diffName } from './objective-card.js';
 
 const elName = (el) => t('tm.el.' + el);
 const teamName = (k) => (k ? t('rp.team', { el: elName(k) }) : t('rp.general'));
@@ -78,7 +80,7 @@ function coverageCard(heroes) {
     h('p', { class: 'small muted' }, t('cv.hint')));
 }
 
-function render2(body, plan) {
+function render2(body, plan, qg = { ids: new Set(), names: [] }) {
   clear(body);
   const { target, kit, swaps, info, recruits, suggest } = plan;
 
@@ -90,14 +92,16 @@ function render2(body, plan) {
 
   // 2. Héros remplaçables : dans aucun groupe, ou remplacés presque sans perte.
   const outIds = new Set(swaps.map((s) => s.out.hero.id));
-  const idle = info.filter((x) => !x.teams.length).sort((a, b) => a.power - b.power);
-  const cheap = info.filter((x) => x.teams.length && x.loss < 0.03).sort((a, b) => a.loss - b.loss);
-  const sec2 = h('details', { class: 'card rp-more', open: true }, h('summary', {}, h('strong', {}, t('rp.idleTitle', { n: idle.length }))), h('p', { class: 'small muted' }, t('rp.idleHint')));
+  // Le groupe de la prochaine quête n'est jamais proposé : le site vient de vous conseiller de l'améliorer.
+  const idle = info.filter((x) => !x.quest && !x.teams.length).sort((a, b) => a.power - b.power);
+  const cheap = info.filter((x) => !x.quest && x.teams.length && x.loss < 0.03).sort((a, b) => a.loss - b.loss);
+  const sec2 = h('details', { class: 'card rp-more', open: true }, h('summary', {}, h('strong', {}, t('rp.idleTitle', { n: idle.length }))), h('p', { class: 'small muted' }, t('rp.idleHint')),
+    qg.names.length && qg.level ? h('p', { class: 'small' }, '🎯 ', t('rp.questKeep', { list: qg.names.join(', '), quest: `${qg.level.name} — ${diffName(qg.level.difficulty)}` })) : '');
   const rowFor = (x) => {
     const weak = x.weak;
     const tags = [];
     if (outIds.has(x.hero.id)) tags.push(h('span', { class: 'tag tag-est' }, t('rp.tagChosen')));
-    else if (weak) tags.push(h('span', { class: 'tag tag-est' }, t('rp.tagFirst')));
+    else if (weak) tags.push(h('span', { class: 'tag tag-est' }, t(x.teams.length ? 'rp.tagLater' : 'rp.tagFirst')));
     else tags.push(h('span', { class: 'tag tag-ok' }, t('rp.tagReserve')));
     const lines = [];
     if (x.teams.length) lines.push(t('rp.cheapLine', { teams: x.teams.map(teamName).join(', '), loss: pc(-x.loss) }));
@@ -160,7 +164,7 @@ export function render(root, ctx) {
   // Le calcul prend une à deux secondes : on laisse d'abord la page s'afficher.
   setTimeout(() => {
     if (!body.isConnected) return;
-    try { render2(body, rosterPlan(heroes, size)); } catch (e) { console.error(e); clear(body); body.append(h('p', { class: 'error', role: 'alert' }, `${t('error.view')} ${e.message}`)); }
+    try { const qg = questGroup(heroes); render2(body, rosterPlan(heroes, size, { quest: qg.ids }), qg); } catch (e) { console.error(e); clear(body); body.append(h('p', { class: 'error', role: 'alert' }, `${t('error.view')} ${e.message}`)); }
   }, 30);
 }
 

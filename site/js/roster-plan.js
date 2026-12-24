@@ -161,7 +161,7 @@ export function weakFlags(heroes) {
  * Plan complet : groupes actuels, perte si l'on retire chaque héros, gain de chaque classe recrutée,
  * puis remplacements conseillés (héros qui sort → classe qui entre), au plus `maxSwaps`.
  */
-export function rosterPlan(heroes, size = 4, { maxSwaps = 3, kitQ = 0.5 } = {}) {
+export function rosterPlan(heroes, size = 4, { maxSwaps = 3, kitQ = 0.5, quest = new Set() } = {}) {
   heroes = heroes.filter((x) => D.classById.has(x.classId));
   const target = teamTarget(heroes, size);
   const mob = target.mob;
@@ -179,7 +179,7 @@ export function rosterPlan(heroes, size = 4, { maxSwaps = 3, kitQ = 0.5 } = {}) 
     const losses = {};
     for (const k of usage.get(hero.id)) losses[k] = -gainBetween(runTeam(without(hero.id), heroes, size, k, mob), base[k]);
     const loss = Object.values(losses).reduce((a, b) => a + Math.max(0, b), 0);
-    return { hero, cls, teams: usage.get(hero.id), losses, loss, ...flags.get(hero.id) };
+    return { hero, cls, teams: usage.get(hero.id), losses, loss, quest: quest.has(hero.id), ...flags.get(hero.id) };
   });
 
   // Gain de chaque classe promue si l'on en recrutait un (montée au niveau habituel).
@@ -207,7 +207,8 @@ export function rosterPlan(heroes, size = 4, { maxSwaps = 3, kitQ = 0.5 } = {}) 
   recruits.sort((a, b) => b.gain - a.gain);
 
   // Remplacements : on teste les meilleures recrues contre les héros qui coûtent le moins à retirer.
-  const replaceable = info.filter((x) => x.loss < 0.03).sort((a, b) => a.loss - b.loss || a.power - b.power);
+  // Les héros de la prochaine quête (option quest) ne sont jamais proposés au remplacement.
+  const replaceable = info.filter((x) => !x.quest && x.loss < 0.03).sort((a, b) => a.loss - b.loss || a.power - b.power);
   const topR = recruits.filter((r) => r.gain > 0.02).slice(0, 5);
   const topH = replaceable.slice(0, 8);
   const tries = [];
@@ -232,7 +233,7 @@ export function rosterPlan(heroes, size = 4, { maxSwaps = 3, kitQ = 0.5 } = {}) 
   const usedN = new Map();
   for (const s of swaps) usedN.set(s.recruit.cls.id, (usedN.get(s.recruit.cls.id) || 0) + 1);
   const pool = recruits.filter((r) => r.gain > 0);
-  const shown = info.filter((x) => x.weak && (!x.teams.length || x.loss < 0.03)).sort((a, b) => a.loss - b.loss || a.power - b.power);
+  const shown = info.filter((x) => !x.quest && x.weak && (!x.teams.length || x.loss < 0.03)).sort((a, b) => a.loss - b.loss || a.power - b.power);
   for (const x of shown) {
     if (suggest.has(x.hero.id)) continue;
     const order = [...tries.filter((tr) => tr.out === x && tr.net > 0).map((tr) => tr.recruit), ...pool];

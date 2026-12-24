@@ -6,7 +6,7 @@ import { nextObjective } from '../objective.js';
 import { describe } from './upgrades.js';
 import { howTo } from './tabs.js';
 
-const diffName = (d) => t(`obj.diff.${d}`) || d;
+export const diffName = (d) => t(`obj.diff.${d}`) || d;
 const elName = (el) => t('tm.el.' + el);
 const turns = (x) => (Number.isFinite(x) ? fmt(x, x < 10 ? 1 : 0) : '∞');
 

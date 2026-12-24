@@ -1,11 +1,13 @@
 // Vue « Accueil » (#/home) : en un coup d'œil, ce qu'il faut faire maintenant.
-// 1. vos données sont-elles à jour ? 2. la meilleure amélioration ; 3. la prochaine quête à passer.
+// 1. vos données sont-elles à jour ? 2. la prochaine quête à passer et quoi améliorer pour elle ;
+// 3. la meilleure amélioration en dehors de ce plan ; 4. la Flash Quest du week-end.
 import { D } from '../data.js';
 import { t, getLang } from '../i18n.js';
 import { h } from '../dom.js';
 import * as store from '../store.js';
-import { nextActionCard } from './upgrades.js';
+import { nextActionCard, slotKey } from './upgrades.js';
 import { objectiveCard } from './objective-card.js';
+import { nextObjective } from '../objective.js';
 import { progress, trackedItems } from '../collection.js';
 
 const DAY = 864e5;
@@ -58,7 +60,14 @@ export function render(root) {
   const stale = last && days >= STALE_DAYS ? h('div', { class: 'note home-stale' }, h('p', {}, t('hm.stale', { n: days })),
     h('a', { class: 'btn-small', href: '#/scan' }, '📷 ', t('hm.import'))) : '';
   // Les deux cartes sont calculées après l'affichage (une à deux secondes sur téléphone).
+  // La prochaine quête passe en premier : c'est elle qui fait progresser (nouvelle zone, meilleurs composants).
+  // La carte d'amélioration propose alors la meilleure amélioration EN DEHORS du plan de la quête (pas de doublon).
   const next = h('div', {}, h('section', { class: 'card next-action' }, h('p', { class: 'muted small' }, t('hm.computing'))));
-  setTimeout(() => { if (next.isConnected) next.replaceChildren(nextActionCard(heroes) || ''); }, 30);
-  root.append(status, stale, next, objectiveCard(heroes) || '', weekCard());
+  setTimeout(() => {
+    if (!next.isConnected) return;
+    let skip = new Set();
+    try { const o = nextObjective(heroes, 4); if (o && o.steps && o.steps.length) skip = new Set(o.steps.map((s) => slotKey(s.u))); } catch (e) { console.error(e); }
+    next.replaceChildren(nextActionCard(heroes, null, { skip }) || '');
+  }, 30);
+  root.append(status, stale, objectiveCard(heroes) || '', next, weekCard());
 }

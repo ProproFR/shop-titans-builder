@@ -31,16 +31,25 @@ export function describe(u) {
 }
 
 /** Carte « À faire maintenant » : la meilleure amélioration, choisie par le site. */
-export function nextActionCard(heroes, all = null) {
-  const list = (all || rankUpgrades(heroes)).filter((u) => u.kind !== 'evaCap');
+/** Clé d'emplacement d'une amélioration (même règle que le plan de la prochaine quête). */
+export const slotKey = (u) => `${u.hero.id}|${u.kind === 'quality' || u.kind === 'item' ? 'g' : 's'}${u.slot}`;
+
+/**
+ * Carte « À faire maintenant » : l'amélioration la plus rentable. Avec opts.skip (emplacements déjà dans le plan
+ * de la prochaine quête), elle devient « Aussi rentable » : la meilleure en dehors de ce plan.
+ */
+export function nextActionCard(heroes, all = null, opts = {}) {
+  const skip = opts.skip || new Set();
+  const list = (all || rankUpgrades(heroes)).filter((u) => u.kind !== 'evaCap' && !skip.has(slotKey(u)));
   if (!list.length) return null;
   // On investit d'abord dans un héros qui joue dans un groupe (les autres sont des candidats au remplacement).
   const u = list.find((x) => x.weight >= 1 && x.recent == null) || list[0];
-  return h('section', { class: 'card next-action', 'aria-label': t('na.title') },
-    h('div', { class: 'next-kicker' }, t('na.title')),
+  const also = skip.size > 0;
+  return h('section', { class: 'card next-action', 'aria-label': t(also ? 'na.also' : 'na.title') },
+    h('div', { class: 'next-kicker' }, t(also ? 'na.also' : 'na.title')),
     h('div', { class: 'with-ico next-body' }, icon(classIcon(u.cls.name), { size: 48, cls: 'portrait' }),
       h('div', {}, h('strong', { class: 'next-hero' }, u.hero.name), h('p', { class: 'next-what' }, describe(u)),
-        h('p', { class: 'small muted' }, t('na.why', { gain: pctTxt(u.gain) }), u.weight > 1 ? ` ${t('na.key')}` : ''))),
+        h('p', { class: 'small muted' }, t(also ? 'na.whyAlso' : 'na.why', { gain: pctTxt(u.gain) }), u.quest ? ` ${t('na.quest')}` : u.weight > 1 ? ` ${t('na.key')}` : ''))),
     h('div', { class: 'actions' }, h('a', { class: 'button', href: `#/roster?edit=${u.hero.id}` }, t('na.do')), h('a', { class: 'btn-small', href: '#/upgrades' }, t('na.more'))));
 }
 
@@ -56,7 +65,7 @@ function row(u, rank, maxP) {
       icon(classIcon(u.cls.name), { size: 36, cls: 'portrait' }),
       h('div', { class: 'grow' },
         h('a', { href: `#/roster?edit=${hero.id}` }, h('strong', {}, hero.name)), ' ', h('span', { class: 'tag' }, t(`up.k.${u.kind}`)),
-        u.weight > 1.5 ? h('span', { class: 'tag tag-ok' }, t('up.inGeneral')) : u.weight > 1 ? h('span', { class: 'tag tag-ok' }, t('up.inElem')) : u.recent != null ? h('span', { class: 'tag tag-est' }, t('up.recentTag', { d: u.recent })) : null,
+        u.quest ? h('span', { class: 'tag tag-ok' }, t('up.inQuest')) : u.weight > 1.5 ? h('span', { class: 'tag tag-ok' }, t('up.inGeneral')) : u.weight > 1 ? h('span', { class: 'tag tag-ok' }, t('up.inElem')) : u.recent != null ? h('span', { class: 'tag tag-est' }, t('up.recentTag', { d: u.recent })) : null,
         u.replace ? h('a', { class: 'tag tag-est', href: '#/replace' }, t('up.toReplace')) : u.weight < 1 ? h('a', { class: 'tag tag-est', href: '#/replace' }, t('up.idle')) : null,
         h('p', { class: 'upgrade-desc' }, describe(u))),
       it ? icon(itemIcon(it), { size: 44 }) : null),

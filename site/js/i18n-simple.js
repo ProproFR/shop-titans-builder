@@ -104,3 +104,37 @@ addMessages('en', {
 });
 addMessages('fr', { 'rp.byClass': 'remplacer par un' });
 addMessages('en', { 'rp.byClass': 'replace with a' });
+
+// Import rapide depuis le dossier de captures (PC) et cohérence des conseils (décembre 2026).
+addMessages('fr', {
+  'sc.dirBtn': 'Nouvelles captures du dossier',
+  'sc.dirFirst': 'Sur PC : choisissez une fois votre dossier de captures (souvent Vidéos › Captures). Ensuite, un clic lit seulement les nouvelles.',
+  'sc.dirInfo': 'Dossier « {name} »', 'sc.dirLast': 'dernière capture lue : {date}', 'sc.dirChange': 'Changer de dossier',
+  'sc.dirReading': 'Lecture du dossier…',
+  'sc.dirNone': 'Aucune nouvelle capture depuis le {date}.', 'sc.dirEmpty': 'Aucune image dans ce dossier.',
+  'sc.dirFound': '{n} nouvelle(s) capture(s) trouvée(s).', 'sc.dirMany': '{all} nouvelles captures : les {n} plus récentes sont lues.',
+  'sc.dirFail': 'Impossible de lire ce dossier. Choisissez-en un autre, ou utilisez le bouton « Importer des captures ».',
+  'sc.fastTitle': 'Le plus rapide sur PC :',
+  'sc.fastTip': 'dans le jeu, ouvrez la fiche d\'un héros (onglet Infos) et appuyez sur Win + Alt + Impr. écran (capture de la Xbox Game Bar, rangée dans Vidéos › Captures). Passez au héros suivant et recommencez, puis un clic sur « Nouvelles captures du dossier » lit tout. Pas besoin de vidéo.',
+  'sc.noExport': 'Pourquoi des captures ? Kabam ne propose ni export ni API pour lire votre compte, et ses conditions d\'utilisation interdisent les outils qui lisent le jeu à votre place. Les captures restent le moyen sûr.',
+  'rp.tagLater': 'remplaçable',
+  'rp.questKeep': 'Jamais proposés ici : {list}, le groupe de votre prochaine quête ({quest}).',
+  'up.inQuest': 'prochaine quête', 'na.quest': 'Ce héros fait partie du groupe de votre prochaine quête.',
+  'na.also': 'Aussi rentable', 'na.whyAlso': 'Gain estimé {gain} : la meilleure amélioration en dehors de la quête.',
+});
+addMessages('en', {
+  'sc.dirBtn': 'New screenshots from folder',
+  'sc.dirFirst': 'On PC: pick your screenshots folder once (often Videos › Captures). After that, one click reads only the new ones.',
+  'sc.dirInfo': 'Folder "{name}"', 'sc.dirLast': 'last screenshot read: {date}', 'sc.dirChange': 'Change folder',
+  'sc.dirReading': 'Reading the folder…',
+  'sc.dirNone': 'No new screenshot since {date}.', 'sc.dirEmpty': 'No image in this folder.',
+  'sc.dirFound': '{n} new screenshot(s) found.', 'sc.dirMany': '{all} new screenshots: the {n} most recent are read.',
+  'sc.dirFail': 'This folder cannot be read. Pick another one, or use the "Import screenshots" button.',
+  'sc.fastTitle': 'Fastest on PC:',
+  'sc.fastTip': 'in the game, open a hero\'s sheet (Info tab) and press Win + Alt + Print Screen (Xbox Game Bar screenshot, saved in Videos › Captures). Go to the next hero and repeat, then one click on "New screenshots from folder" reads them all. No video needed.',
+  'sc.noExport': 'Why screenshots? Kabam offers no export or API to read your account, and its terms of service forbid tools that read the game for you. Screenshots remain the safe way.',
+  'rp.tagLater': 'replaceable',
+  'rp.questKeep': 'Never suggested here: {list}, the group for your next quest ({quest}).',
+  'up.inQuest': 'next quest', 'na.quest': 'This hero is in the group for your next quest.',
+  'na.also': 'Also worthwhile', 'na.whyAlso': 'Estimated gain {gain}: the best upgrade outside the quest plan.',
+});
